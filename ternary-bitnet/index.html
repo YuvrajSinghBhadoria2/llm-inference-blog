@@ -1,0 +1,312 @@
+<!doctype html><html lang="en"><head><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BitNet b1.58 on a laptop CPU — a ternary inference engine in C and AVX2</title>
+<meta name="description" content="A small ternary inference engine for BitNet b1.58: GGUF I2_S weights, an AVX2 GEMV, and measured decode performance on a laptop CPU.">
+<style>
+:root{
+  --ink:#1b1916; --paper:#fffdfa; --muted:#686259; --faint:#878074;
+  --rule:#dcd4c7; --hair:#e8e2d8; --accent:#8a341f; --link:#78301d;
+  --code-bg:#f4efe6; --measure:780px;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:17.5px/1.68 "Charter","Bitstream Charter","Sitka Text","Cambria","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+a{color:var(--link);text-decoration:underline;text-decoration-color:rgba(122,46,28,.25);text-underline-offset:2px;}
+a:hover{text-decoration-color:var(--link);}
+
+/* --- layout --- */
+.page{max-width:calc(var(--measure) + 48px);margin:0 auto;padding:0 24px;}
+.mast{padding:28px 0 0;}
+.back{font:12px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;color:var(--muted);text-decoration:none;letter-spacing:.01em;}
+.back:hover{color:var(--ink);}
+.kicker{font:11.5px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:36px 0 0;}
+h1{font:600 clamp(30px,5vw,42px)/1.14 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;margin:14px 0 14px;color:#14110e;max-width:18em;}
+.byline{font:13px/1.7 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;color:var(--muted);}
+.byline a{color:var(--muted);text-decoration-color:var(--hair);}
+.byline a:hover{color:var(--ink);}
+
+/* --- abstract --- */
+.abstract{margin:28px 0 0;padding:22px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.abstract p{margin:0;font-size:17px;line-height:1.7;color:#38322b;}
+
+/* --- stat band --- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0;padding:22px 0;
+  border-bottom:1px solid var(--rule);}
+.stat{padding:0 16px 0 0;}
+.stat+.stat{padding-left:16px;border-left:1px solid var(--hair);}
+.stat-val{font:600 26px/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;color:#151210;display:block;}
+.stat-label{font:11.5px/1.45 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  color:var(--muted);display:block;margin-top:6px;letter-spacing:.01em;}
+
+/* --- contents --- */
+.contents{margin:28px 0 0;padding:0 0 28px;border-bottom:1px solid var(--hair);}
+.contents-label{font:11px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 10px;}
+.contents ol{margin:0;padding:0;list-style:none;columns:2;column-gap:28px;}
+.contents li{font:14px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;break-inside:avoid;margin:0 0 5px;}
+.contents a{color:#433d36;text-decoration:none;}
+.contents a:hover{color:var(--accent);}
+.contents .n{color:var(--faint);font:12px ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;margin-right:6px;}
+
+/* --- article --- */
+article{padding:8px 0 0;}
+h2{font:600 26px/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.006em;
+  margin:56px 0 14px;color:#14110e;scroll-margin-top:24px;}
+h2 .sec{font:500 14px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  color:var(--accent);display:block;margin-bottom:8px;letter-spacing:.04em;}
+h3{font:600 19px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;margin:34px 0 10px;color:#1e1915;}
+p{margin:0 0 1.1em;}
+ul,ol{padding-left:1.3em;margin:0 0 1.1em;}
+li{margin:.3em 0;}
+code{font:.84em ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  background:var(--code-bg);padding:.12em .38em;border-radius:3px;font-size-adjust:.5;}
+pre{background:#f5f1e9;border:1px solid var(--hair);padding:18px 20px;border-radius:4px;
+  overflow-x:auto;margin:24px 0;font:13.5px/1.65 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;color:#2a2520;}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;}
+.eq{font:15px/1.5 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  text-align:center;margin:22px 0;color:#332d27;}
+.note{border-left:2px solid #c9b896;padding:2px 0 2px 18px;margin:26px 0;color:#4a433b;font-size:17px;}
+
+/* --- figures --- */
+figure{margin:36px 0;padding:0;}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--hair);background:#fff;}
+figcaption{font:13.5px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--muted);margin-top:10px;padding:0;}
+figcaption .fig-n{font-weight:600;color:#4a433b;}
+
+/* --- tables --- */
+.tbl-wrap{overflow-x:auto;margin:26px 0;}
+table{border-collapse:collapse;width:100%;font:14.5px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;}
+th,td{padding:9px 12px 9px 0;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top;}
+th{font-weight:600;color:#2a2520;border-bottom:1.5px solid #c2baad;font-size:13px;
+  letter-spacing:.01em;padding-bottom:10px;}
+tbody tr:last-child td{border-bottom:1.5px solid #c2baad;}
+td.num,th.num{text-align:right;padding-right:0;padding-left:12px;font-variant-numeric:tabular-nums;}
+
+/* --- footer --- */
+hr{border:0;border-top:1px solid var(--rule);margin:52px 0 28px;}
+.foot{padding:0 0 72px;font:13.5px/1.7 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--muted);}
+.foot a{color:var(--muted);text-decoration-color:var(--hair);}
+.foot a:hover{color:var(--ink);}
+
+/* --- responsive --- */
+@media (max-width:720px){
+  .stats{grid-template-columns:repeat(2,1fr);gap:18px 0;}
+  .stat+.stat{padding-left:0;border-left:none;}
+  .stat:nth-child(2n){padding-left:16px;border-left:1px solid var(--hair);}
+  .contents ol{columns:1;}
+  h1{max-width:none;}
+}
+@media print{
+  body{font-size:11pt;background:#fff;}
+  .back{display:none;}
+  figure img{border:1px solid #ccc;}
+  a{color:var(--ink);text-decoration:none;}
+}
+</style></head><body>
+<div class="page">
+
+<header class="mast">
+  <a class="back" href="../">&larr; llm-inference-blog</a>
+  <div class="kicker">Research note &middot; Ternary inference</div>
+  <h1>BitNet b1.58 on a laptop CPU: a ternary inference engine in C and AVX2</h1>
+  <div class="byline">Yuvraj Singh Bhadoria &middot; December 2026 &middot; <a href="https://github.com/YuvrajSinghBhadoria2/ternary">github.com/YuvrajSinghBhadoria2/ternary</a></div>
+</header>
+
+<div class="abstract">
+  <p>I wrote a small inference engine for BitNet b1.58 that runs entirely on a laptop CPU: GGUF I2_S weights, an AVX2 ternary GEMV, and a plain C forward pass. It decodes at 13.8&nbsp;tok/s on an i7-9750H, roughly 85% of the machine&rsquo;s measured DRAM bandwidth. This note covers the file format, the kernel, and the measurements, including the parts that are projections rather than results.</p>
+</div>
+
+<div class="stats" aria-label="Key results">
+  <div class="stat"><span class="stat-val">13.8</span><span class="stat-label">tok/s decode<br>i7-9750H, OMP=6</span></div>
+  <div class="stat"><span class="stat-val">16.2</span><span class="stat-label">GB/s effective<br>bandwidth</span></div>
+  <div class="stat"><span class="stat-val">1.18</span><span class="stat-label">GB read per<br>decoded token</span></div>
+  <div class="stat"><span class="stat-val">~85%</span><span class="stat-label">of DRAM<br>bandwidth ceiling</span></div>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <div class="contents-label">Contents</div>
+  <ol>
+    <li><a href="#s1"><span class="n">1</span>What 1.58 bits buys you</a></li>
+    <li><a href="#s2"><span class="n">2</span>The file format</a></li>
+    <li><a href="#s3"><span class="n">3</span>The engine</a></li>
+    <li><a href="#s4"><span class="n">4</span>Where the bytes go</a></li>
+    <li><a href="#s5"><span class="n">5</span>Decode is a bandwidth problem</a></li>
+    <li><a href="#s6"><span class="n">6</span>Threads</a></li>
+    <li><a href="#s7"><span class="n">7</span>Context</a></li>
+    <li><a href="#s8"><span class="n">8</span>Latency</a></li>
+    <li><a href="#s9"><span class="n">9</span>Does it compute the right thing?</a></li>
+    <li><a href="#s10"><span class="n">10</span>Scope</a></li>
+    <li><a href="#s11"><span class="n">11</span>Reproducing it</a></li>
+  </ol>
+</nav>
+
+<article>
+
+<p>The model is <code>microsoft/bitnet-b1.58-2B-4T</code>, the 2B-parameter 1.58-bit release, in its I2_S GGUF form (1.18&nbsp;GB on disk). There is no PyTorch and no ggml in the decode path. The engine is a GGUF parser in Python, two C kernels, and a forward pass in C. Greedy decode on a six-core i7-9750H lands at 13.79&nbsp;&plusmn;&nbsp;0.62&nbsp;tok/s. Per token the decoder reads 1.178&nbsp;GB, so the achieved bandwidth is 16.24&nbsp;GB/s. Independent streaming reads on this laptop top out around 19&nbsp;GB/s, which puts the engine at about 85% of the memory wall.</p>
+
+<p>The rest of this note is how that number happens, and where it stops being true.</p>
+
+<h2 id="s1"><span class="sec">1</span>What 1.58 bits buys you</h2>
+<p>In BitNet b1.58 every linear weight is one of &minus;1, 0, or +1.</p>
+<div class="eq">w &isin; {&minus;1, 0, +1}</div>
+<p>Three values need log<sub>2</sub>3 &asymp; 1.585 bits each, which is where the name comes from. The GGUF encoding spends two bits and leaves one code unused. The size is not the interesting part. It is that a ternary matvec never multiplies by a weight: each term is +x, 0, or &minus;x, so the inner loop becomes byte unpacking and integer addition. On AVX2 that is <code>vpmaddubsw</code> plus a running correction sum, with no float multiply anywhere in the weight path.</p>
+
+<h2 id="s2"><span class="sec">2</span>The file format</h2>
+<p>The published checkpoint stores each linear weight in I2_S, GGUF type 36. The layout is worth knowing because reading it wrong gives silently wrong logits rather than a crash.</p>
+
+<figure>
+  <img src="assets/02_i2s_format.png" alt="I2_S packing: a 32-byte block expands to 128 ternary weights">
+  <figcaption><span class="fig-n">Figure 1.</span> I2_S packing. A 32-byte block expands to 128 weights across four 2-bit planes; a single f32 scale and a 32-byte tail follow the packed data.</figcaption>
+</figure>
+
+<p>A 32-byte block holds 128 weights. Byte <code>gp</code> carries the weights at positions <code>gp</code>, <code>gp+32</code>, <code>gp+64</code>, and <code>gp+96</code>, two bits each, in the fields <code>[7:6]</code>, <code>[5:4]</code>, <code>[3:2]</code>, <code>[1:0]</code>. Codes 0, 1, and 2 mean &minus;1, 0, and +1; code 3 is unused. One f32 scale sits at offset <code>n/4</code> for the whole tensor, followed by a 32-byte tail, so a tensor costs <code>rows&middot;cols/4</code> bytes plus 36.</p>
+
+<p>Take the byte <code>0b10010010</code>. The fields are <code>10</code>, <code>01</code>, <code>00</code>, <code>10</code>, which decode to +1, 0, &minus;1, +1 for the four positions that byte owns. The kernel reads a weight as <code>(code&minus;1)&middot;scale</code>, but it does not apply the &minus;1 per weight. It computes</p>
+
+<div class="eq">&sum; (code &minus; 1)&middot;x &nbsp;=&nbsp; &sum; code&middot;x &nbsp;&minus;&nbsp; &sum; x</div>
+
+<p>so the correction is one sum of the activation row, shared across every output row.</p>
+
+<h2 id="s3"><span class="sec">3</span>The engine</h2>
+<p>The code is four files. <code>gguf.py</code> parses the v3 header, metadata, and tensor table, and dequantizes I2_S, F16, and F32. <code>kernels/i2s_gemv.c</code> is the AVX2 ternary matvec plus an F16C matvec for the head. <code>kernels/forward.c</code> is the block itself: RMSNorm, RoPE, grouped-query attention, the gated FFN, residuals, and a greedy argmax. <code>model.py</code> memory-maps the weights and binds the structs.</p>
+
+<figure>
+  <img src="assets/01_architecture.png" alt="The decode path and the operations inside one transformer block">
+  <figcaption><span class="fig-n">Figure 2.</span> The decode path, and what happens inside one transformer block. The sub-norms before the output and down projections are part of the checkpoint and are reproduced in <code>forward.c</code>.</figcaption>
+</figure>
+
+<p>One detail is easy to get wrong. The checkpoint normalizes the concatenated attention output with <code>attn_sub_norm</code> before the output projection, and normalizes the FFN activation with <code>ffn_sub_norm</code> &mdash; over the 6,912-wide dimension &mdash; before <code>down</code>. Both are in <code>forward.c</code>. Skip either and the logits still look plausible; they are just wrong.</p>
+
+<p>Everything here is batch size one and greedy. That is the scope of the measurements below.</p>
+
+<h2 id="s4"><span class="sec">4</span>Where the bytes go</h2>
+<p>I summed the real tensor table, per token.</p>
+
+<figure>
+  <img src="assets/03_budget.png" alt="Bytes read per decoded token, by component">
+  <figcaption><span class="fig-n">Figure 3.</span> Bytes read per decoded token, from the real GGUF tensor table. The tied F16 LM head is the largest stream.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table>
+<thead><tr><th>Component</th><th class="num">Bytes</th><th class="num">Share</th></tr></thead>
+<tbody>
+<tr><td>FFN I2_S (<code>gate</code>, <code>up</code>, <code>down</code>)</td><td class="num">398,134,080</td><td class="num">33.8%</td></tr>
+<tr><td>Attention I2_S (<code>q</code>, <code>k</code>, <code>v</code>, <code>o</code>)</td><td class="num">122,883,840</td><td class="num">10.4%</td></tr>
+<tr><td>LM head F16 (tied embedding)</td><td class="num">656,670,720</td><td class="num">55.7%</td></tr>
+<tr><td>F32 RMSNorm weights</td><td class="num">1,761,280</td><td class="num">0.15%</td></tr>
+<tr><td>Total</td><td class="num">1,179,449,920</td><td class="num">100%</td></tr>
+</tbody></table></div>
+
+<p>A 2-bit model sounds like it should be dominated by the 2-bit weights. It is not. The tied F16 embedding and LM head is 0.657&nbsp;GB of the 1.179&nbsp;GB read per token, 56%. The ternary FFN is 0.398&nbsp;GB and attention 0.123&nbsp;GB. The vocabulary projection is the biggest single stream, and it is not quantized at all.</p>
+
+<p>That changes what is worth optimizing. The first target is the head, not the ternary kernels.</p>
+
+<h2 id="s5"><span class="sec">5</span>Decode is a bandwidth problem</h2>
+<p>With batch size one, each token streams the whole footprint once, so throughput is bandwidth divided by bytes.</p>
+<div class="eq">tok/s &asymp; bandwidth / bytes per token</div>
+<p>Plug in 1.178&nbsp;GB and 16.24&nbsp;GB/s and you get 13.79, which is the measurement restated. The useful question is how close 16.24 is to what the laptop can do.</p>
+
+<figure>
+  <img src="assets/05_roofline.png" alt="Decode throughput against effective bandwidth, and the achieved fraction of the DRAM ceiling">
+  <figcaption><span class="fig-n">Figure 4.</span> (a) Decode throughput against effective bandwidth, with the measured point and the laptop&rsquo;s 18&ndash;21&nbsp;GB/s ceiling. (b) The engine reaches about 85% of that ceiling.</figcaption>
+</figure>
+
+<p>On this machine a sustained stream is about 18&ndash;21&nbsp;GB/s, so 16.24 is roughly 85% of it. There is not much left to win in the arithmetic. The remaining levers are reading fewer bytes &mdash; the head, then the KV cache &mdash; or streaming faster, and streaming is already close to the ceiling.</p>
+
+<h2 id="s6"><span class="sec">6</span>Threads</h2>
+<p>If the loop is limited by memory, more cores stop helping once the memory system saturates. That is what happens. One thread gives 6.21&nbsp;tok/s, four give 13.25, and six give 13.79. The step from four to six adds about 4%. Parallel efficiency falls from 85% at two threads to 37% at six, which is what a bandwidth-bound kernel should do.</p>
+
+<figure>
+  <img src="assets/06_threads.png" alt="Throughput and effective bandwidth versus OpenMP thread count">
+  <figcaption><span class="fig-n">Figure 5.</span> (a) Throughput versus OpenMP threads, mean &plusmn; s.d. over five 24-token windows. (b) Effective bandwidth for the full per-token footprint and for I2_S weights alone.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table>
+<thead><tr><th>Threads</th><th class="num">tok/s</th><th class="num">Speed-up</th><th class="num">Efficiency</th><th class="num">Effective BW</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="num">6.21</td><td class="num">1.00&times;</td><td class="num">100%</td><td class="num">7.3&nbsp;GB/s</td></tr>
+<tr><td>2</td><td class="num">10.52</td><td class="num">1.69&times;</td><td class="num">85%</td><td class="num">12.4&nbsp;GB/s</td></tr>
+<tr><td>3</td><td class="num">12.53</td><td class="num">2.02&times;</td><td class="num">67%</td><td class="num">14.8&nbsp;GB/s</td></tr>
+<tr><td>4</td><td class="num">13.25</td><td class="num">2.13&times;</td><td class="num">53%</td><td class="num">15.6&nbsp;GB/s</td></tr>
+<tr><td>5</td><td class="num">13.24</td><td class="num">2.13&times;</td><td class="num">43%</td><td class="num">15.6&nbsp;GB/s</td></tr>
+<tr><td>6</td><td class="num">13.79</td><td class="num">2.22&times;</td><td class="num">37%</td><td class="num">16.2&nbsp;GB/s</td></tr>
+</tbody></table></div>
+
+<figure>
+  <img src="assets/07_efficiency.png" alt="Speed-up versus ideal and parallel efficiency">
+  <figcaption><span class="fig-n">Figure 6.</span> (a) Measured speed-up against linear ideal. (b) Parallel efficiency.</figcaption>
+</figure>
+
+<p>Figure 5(b) shows the reason. The full-footprint curve climbs toward the 18&ndash;21&nbsp;GB/s wall and flattens, while the I2_S-only curve tops out near 7.2&nbsp;GB/s because the ternary weights are only 44% of the traffic.</p>
+
+<h2 id="s7"><span class="sec">7</span>Context</h2>
+<p>So far the context is short. At longer context the decoder also reads the KV cache, and that grows with length. The cache is f32 here: 30 layers &times; 2 &times; 5 KV heads &times; 128 &times; 4&nbsp;bytes.</p>
+<div class="eq">30 &times; 2 &times; 5 &times; 128 &times; 4 = 153,600 bytes per context token</div>
+<p>At 4,096 tokens that is 0.629&nbsp;GB per token, for a total of 1.807&nbsp;GB. At 16.24&nbsp;GB/s that projects to 9.0&nbsp;tok/s, about a third less than the short-context number.</p>
+
+<figure>
+  <img src="assets/04_context.png" alt="Per-token read and projected decode versus context length">
+  <figcaption><span class="fig-n">Figure 7.</span> (a) Per-token read versus context length. (b) Projected decode at the measured 16.24&nbsp;GB/s. The long-context points are projections, not measurements.</figcaption>
+</figure>
+
+<p>Those long-context points are projections. I did not run a 4K benchmark. They assume the same bandwidth and a clean contiguous cache stream, and real decode will be a little worse. Keeping the cache in f16 would halve the slope, which is the obvious next change.</p>
+
+<h2 id="s8"><span class="sec">8</span>Latency</h2>
+<p>In a separate 64-token run at <code>OMP=6</code>, per-token latency was 63.5&nbsp;ms mean, 62.1&nbsp;ms median, 9.3&nbsp;ms standard deviation, with one 134&nbsp;ms outlier. The mean implies about 15.7&nbsp;tok/s, which does not match the 13.79 headline. Both are real. This is a shared, thermally variable laptop, and fresh bench runs landed anywhere from 14.3 to 20.9&nbsp;tok/s depending on what else was running. I report the conservative five-window figure as the headline and treat absolute throughput as &plusmn;20%. The scaling curves and the byte counts are the parts that hold still.</p>
+
+<figure>
+  <img src="assets/08_latency.png" alt="Per-token decode latency over 64 tokens, and the distribution">
+  <figcaption><span class="fig-n">Figure 8.</span> (a) Per-token latency over 64 greedy tokens, with an 8-token moving mean. (b) The distribution.</figcaption>
+</figure>
+
+<h2 id="s9"><span class="sec">9</span>Does it compute the right thing?</h2>
+<p>A fast kernel that computes the wrong thing is not useful. I checked the AVX2 GEMV against a separate vectorized NumPy decoder, with no shared C or AVX2, on real tensors and real activations. Over 16,384 rows from <code>blk.0.attn_q</code>, <code>blk.5.ffn_gate</code>, and <code>blk.11.ffn_up</code>, the two agree to <em>r</em>&nbsp;=&nbsp;1.000000000000, maximum absolute difference 4.77&nbsp;&times;&nbsp;10<sup>&minus;7</sup>, RMS 6.61&nbsp;&times;&nbsp;10<sup>&minus;8</sup>. That is float32 accumulation order, nothing more.</p>
+
+<figure>
+  <img src="assets/09_parity.png" alt="AVX2 kernel against an independent NumPy decoder, and the residual distribution">
+  <figcaption><span class="fig-n">Figure 9.</span> (a) AVX2 kernel against an independent NumPy decoder on <code>blk.5.ffn_gate</code>. (b) Residuals over all three checked tensors.</figcaption>
+</figure>
+
+<p>I have not completed a token-ID parity run against Microsoft&rsquo;s <code>bitnet.cpp</code>. The reference build gave me trouble and I did not want to claim a comparison I had not run. What is verified is parity against an independent decoder I wrote, plus correctness on real weights.</p>
+
+<h2 id="s10"><span class="sec">10</span>Scope</h2>
+<p>This is a small readable engine, not a serving system. Batch one, greedy, one sequence, no paged attention and no batching. It is characterized at short context and modeled beyond it, on one laptop. The structural results &mdash; the 44/56 split, the ~85% of bandwidth, the four-thread saturation, the linear KV slope, the 1e&minus;7 parity &mdash; follow from the format and the data movement and should hold on other machines. The absolute throughput is specific to this one.</p>
+
+<h2 id="s11"><span class="sec">11</span>Reproducing it</h2>
+<pre><code># compile the engine (macOS / clang example)
+clang -O3 -mavx2 -mfma -mf16c -fPIC -shared -Xpreprocessor -fopenmp -lomp \
+  -o kernels/libi2s.so kernels/i2s_gemv.c kernels/forward.c
+
+# put ggml-model-i2_s.gguf from microsoft/bitnet-b1.58-2B-4T-gguf into models/
+
+# correctness
+OMP_NUM_THREADS=6 python3 check_i2s.py
+OMP_NUM_THREADS=6 python3 check_parity.py
+OMP_NUM_THREADS=6 python3 check_ref_parity.py
+
+# demo and benchmark
+OMP_NUM_THREADS=6 python3 demo.py models/bitnet-b1.58-2B-4T-i2_s.gguf "The capital of France is" 32
+OMP_NUM_THREADS=6 python3 bench.py --model models/bitnet-b1.58-2B-4T-i2_s.gguf --n 24</code></pre>
+
+<h2 id="refs"><span class="sec" style="color:var(--faint)">References</span></h2>
+<ul>
+<li>Ma et al., <em>The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits</em> (2024). <a href="https://arxiv.org/abs/2402.17764">arXiv:2402.17764</a></li>
+<li>Wang et al., <em>BitNet: Scaling 1-bit Transformers for Large Language Models</em> (2023). <a href="https://arxiv.org/abs/2310.11453">arXiv:2310.11453</a></li>
+<li>Microsoft, <em>BitNet b1.58 2B-4T</em> and <code>bitnet.cpp</code>. <a href="https://github.com/microsoft/BitNet">github.com/microsoft/BitNet</a></li>
+<li>GGUF format specification. <a href="https://github.com/ggerganov/ggml/blob/master/docs/gguf.md">github.com/ggerganov/ggml</a></li>
+<li>Su et al., <em>RoFormer: Enhanced Transformer with Rotary Position Embedding</em> (2021). <a href="https://arxiv.org/abs/2104.09864">arXiv:2104.09864</a></li>
+<li>Shazeer, <em>GLU Variants Improve Transformer</em> (2020). <a href="https://arxiv.org/abs/2002.05202">arXiv:2002.05202</a></li>
+</ul>
+
+</article>
+
+<hr>
+<div class="foot">
+  Code and figures: <a href="https://github.com/YuvrajSinghBhadoria2/ternary">github.com/YuvrajSinghBhadoria2/ternary</a>. Measured on an i7-9750H (6C/12T, macOS, AVX2 + F16C) with <code>OMP_NUM_THREADS=6</code>. Greedy decoding only.
+</div>
+
+</div>
+</body></html>
