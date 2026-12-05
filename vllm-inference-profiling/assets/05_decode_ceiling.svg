@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-label="Decode inter-token latency is flat and below the theoretical bandwidth ceiling">
+<defs><style>
+.t{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+.s{font-family:"Source Serif 4",Georgia,serif;}
+.m{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+</style></defs>
+<rect width="1200" height="680" fill="#FAF9F5"/>
+<text x="70" y="72" class="m" font-size="13" fill="#B0532F" letter-spacing="2">FIGURE 05 / DECODE LATENCY &amp; BANDWIDTH CEILING</text>
+<text x="70" y="118" class="s" font-size="40" fill="#141413" font-weight="600">Decode cost is flat — but 40% below the bandwidth ceiling.</text>
+<text x="70" y="152" class="t" font-size="18" fill="#5E5D59">ITL stays ~12.5 ms from 16 to 512 output tokens. The 7.5 ms floor is the weight-read limit at 2039 GB/s.</text>
+
+<!-- chart area -->
+<g stroke="#E8E5DC" stroke-width="1">
+<line x1="160" y1="220" x2="780" y2="220"/><line x1="160" y1="300" x2="780" y2="300"/>
+<line x1="160" y1="380" x2="780" y2="380"/><line x1="160" y1="460" x2="780" y2="460"/><line x1="160" y1="540" x2="780" y2="540"/>
+</g>
+<g class="m" font-size="12" fill="#726F68" text-anchor="end">
+<text x="145" y="225">16 ms</text><text x="145" y="305">12</text><text x="145" y="385">8</text><text x="145" y="465">4</text><text x="145" y="545">0</text>
+</g>
+<line x1="160" y1="540" x2="780" y2="540" stroke="#D8D4C9"/>
+<!-- y scale 0-16 => 320px, 20px/ms; y=540-v*20 -->
+<!-- theoretical floor 7.5ms => y=390 -->
+<rect x="160" y="390" width="620" height="150" fill="#3A6B8C" opacity="0.06"/>
+<line x1="160" y1="390" x2="780" y2="390" stroke="#3A6B8C" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="786" y="386" class="m" font-size="11" fill="#3A6B8C">7.5 ms theoretical floor</text>
+<text x="786" y="402" class="t" font-size="11" fill="#726F68">14.25 GiB / 2039 GB/s</text>
+
+<!-- measured ITL points: 16->12.86 (283), 64->12.55 (289), 128->12.64 (287), 256->12.5 (290), 512->12.5 (290) -->
+<!-- x positions for 16,64,128,256,512 -->
+<polyline points="220,283 340,289 440,287 580,290 740,290" fill="none" stroke="#B0532F" stroke-width="2.8"/>
+<g fill="#B0532F">
+<circle cx="220" cy="283" r="5"/><circle cx="340" cy="289" r="5"/><circle cx="440" cy="287" r="5"/><circle cx="580" cy="290" r="5"/><circle cx="740" cy="290" r="5"/>
+</g>
+<g class="s" font-size="20" fill="#B0532F" font-weight="600" text-anchor="middle">
+<text x="220" y="266">12.86</text><text x="340" y="272">12.55</text><text x="440" y="270">12.64</text><text x="580" y="273">12.50</text><text x="740" y="273">12.50</text>
+</g>
+<g class="m" font-size="11" fill="#726F68" text-anchor="middle">
+<text x="220" y="565">16</text><text x="340" y="565">64</text><text x="440" y="565">128</text><text x="580" y="565">256</text><text x="740" y="565">512</text>
+</g>
+<text x="480" y="595" class="t" font-size="13" fill="#5E5D59" text-anchor="middle">Output length (tokens)</text>
+
+<!-- gap annotation -->
+<line x1="800" y1="290" x2="830" y2="290" stroke="#D9B5A3" stroke-width="1"/>
+<line x1="800" y1="390" x2="830" y2="390" stroke="#D9B5A3" stroke-width="1"/>
+<line x1="820" y1="290" x2="820" y2="390" stroke="#B0532F" stroke-width="1.5"/>
+<text x="835" y="336" class="t" font-size="13" fill="#B0532F">~5.0 ms gap</text>
+<text x="835" y="354" class="t" font-size="12" fill="#726F68">attention reads,</text>
+<text x="835" y="370" class="t" font-size="12" fill="#726F68">norm/activation,</text>
+<text x="835" y="386" class="t" font-size="12" fill="#726F68">sampling, launch</text>
+
+<!-- right side box -->
+<rect x="860" y="430" width="280" height="130" rx="6" fill="#FFFFFF" stroke="#E8E5DC"/>
+<text x="885" y="462" class="m" font-size="11" fill="#B0532F" letter-spacing="1">BATCH 1 DECODE</text>
+<text x="885" y="492" class="t" font-size="14" fill="#3D3C38">Measured: <tspan font-weight="600">80 tok/s</tspan></text>
+<text x="885" y="516" class="t" font-size="14" fill="#3D3C38">Ceiling: <tspan font-weight="600">133 tok/s</tspan></text>
+<text x="885" y="542" class="t" font-size="14" fill="#3D3C38">BW achieved: <tspan font-weight="600" fill="#3A6B8C">60%</tspan></text>
+
+<text x="70" y="650" class="t" font-size="12" fill="#726F68">Source: results/decode.csv. Prompt fixed at 512 tokens; output length varied 16→512. vLLM 0.7.3, A100-80GB, TP=1.</text>
+</svg>

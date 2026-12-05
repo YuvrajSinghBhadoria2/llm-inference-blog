@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-label="At c=64 decode is limited by overhead, not bandwidth or compute">
+<defs><style>
+.t{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+.s{font-family:"Source Serif 4",Georgia,serif;}
+.m{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+</style></defs>
+<rect width="1200" height="700" fill="#FAF9F5"/>
+<text x="70" y="72" class="m" font-size="12" fill="#B0532F" letter-spacing="2.2">FIGURE 06 / THE OVERHEAD WALL</text>
+<text x="70" y="118" class="s" font-size="42" fill="#141413" font-weight="600">At high concurrency, neither roof is saturated.</text>
+<text x="70" y="152" class="t" font-size="18" fill="#6A6863">c=64 on A100: bandwidth is low, compute is lower, and most step time is spent waiting on overhead.</text>
+
+<!-- utilization rows -->
+<text x="70" y="228" class="t" font-size="15" fill="#3D3C38">HBM bandwidth</text>
+<text x="70" y="292" class="t" font-size="15" fill="#3D3C38">Compute (bf16)</text>
+<text x="70" y="356" class="t" font-size="15" fill="#3D3C38">KV cache capacity</text>
+
+<!-- tracks -->
+<line x1="280" y1="233" x2="760" y2="233" stroke="#EAE7DF" stroke-width="10" stroke-linecap="round"/>
+<line x1="280" y1="297" x2="760" y2="297" stroke="#EAE7DF" stroke-width="10" stroke-linecap="round"/>
+<line x1="280" y1="361" x2="760" y2="361" stroke="#EAE7DF" stroke-width="10" stroke-linecap="round"/>
+
+<!-- fills (480px = 100%) -->
+<line x1="280" y1="233" x2="438" y2="233" stroke="#5C7F96" stroke-width="10" stroke-linecap="round"/>
+<line x1="280" y1="297" x2="338" y2="297" stroke="#B8B2A8" stroke-width="10" stroke-linecap="round"/>
+<line x1="280" y1="361" x2="525" y2="361" stroke="#D7D1C7" stroke-width="10" stroke-linecap="round"/>
+
+<g class="s" font-size="30" font-weight="600">
+  <text x="790" y="241" fill="#3A6B8C">33%</text>
+  <text x="790" y="305" fill="#6A6863">12%</text>
+  <text x="790" y="369" fill="#8A8780">~51%</text>
+</g>
+<g class="t" font-size="13" fill="#8A8780">
+  <text x="860" y="239">670 GB/s of 2039 GB/s</text>
+  <text x="860" y="303">37 TFLOP/s of 312 TFLOP/s</text>
+  <text x="860" y="367">64 users × ~640 tok context</text>
+</g>
+
+<!-- step time -->
+<text x="70" y="448" class="m" font-size="11" fill="#726F68" letter-spacing="1.6">ONE DECODE STEP · 26.3 MS TOTAL</text>
+<line x1="70" y1="475" x2="1130" y2="475" stroke="#ECE8E0" stroke-width="1"/>
+<rect x="70" y="500" width="351" height="52" rx="8" fill="#5C7F96"/>
+<rect x="429" y="500" width="701" height="52" rx="8" fill="#E7D8CF"/>
+<text x="245" y="532" class="t" font-size="15" fill="#FAF9F5" text-anchor="middle" font-weight="500">Memory transfer · 8.7 ms</text>
+<text x="780" y="532" class="t" font-size="15" fill="#7A4A3A" text-anchor="middle" font-weight="500">Engine / kernel launch / sync overhead · ~17.6 ms</text>
+
+<!-- takeaway -->
+<text x="70" y="610" class="t" font-size="16" fill="#3D3C38"><tspan fill="#B0532F" font-weight="600">Implication.</tspan> The headroom is in per-step overhead (CUDA graphs, vLLM V1, kernel fusion) — not more memory bandwidth or KV capacity.</text>
+<text x="70" y="668" class="t" font-size="12" fill="#8A8780">Source: README analysis from results/throughput.csv. 38 decode steps/s, 15.3 GB weights + 2.4 GB KV per step. Measured with enforce_eager=True.</text>
+</svg>

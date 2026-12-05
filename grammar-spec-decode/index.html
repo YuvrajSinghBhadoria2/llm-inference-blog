@@ -68,7 +68,7 @@ strong{font-weight:600;color:var(--ink);}
 article a,.foot a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--rule-2);}
 article a:hover,.foot a:hover{color:var(--clay);text-decoration-color:var(--clay);}
 :not(pre) > code{font:400 .84em/1 var(--mono);background:#F1EEE6;color:#7C3F2A;padding:.18em .4em;border-radius:3px;border:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word;}
-figure{margin:38px 0 42px;}
+figure{margin:44px 0 52px;width:min(980px, calc(100vw - 160px));position:relative;left:50%;transform:translateX(-50%);}
 figure img,.plate img{display:block;width:100%;height:auto;border-radius:4px;}
 figcaption{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;margin-top:13px;font:400 13px/1.55 var(--sans);color:var(--muted);}
 figcaption .fig-n{font:500 10px/1.7 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--clay);white-space:nowrap;}
@@ -176,6 +176,9 @@ pre code{background:none;border:0;padding:0;color:inherit;font:inherit;white-spa
         <div class="cell"><div class="v">+50.2<span class="u">%</span></div><div class="k"><b>acceptance gain</b>hard enum schema</div></div>
         <div class="cell"><div class="v">5/8</div><div class="k"><b>validity restored</b>hard schema (from 3/8)</div></div>
       </div>
+      <figure style="margin:40px 0 0;">
+        <img src="assets/00_hero.svg" alt="Diagram showing grammar-masked speculative decoding fixing schema-invalid drafts">
+      </figure>
     </header>
     <details class="mtoc">
       <summary>Contents</summary>

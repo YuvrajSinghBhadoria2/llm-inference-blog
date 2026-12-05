@@ -205,6 +205,16 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
       <p>Grammar-masked EAGLE3 drafting for JSON/tool-calling workloads, measured end-to-end on vLLM with negative results kept.</p>
       <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
     </a>
+
+    <a class="post-card" href="vllm-inference-profiling/">
+      <div class="post-media">
+        <img src="vllm-inference-profiling/assets/01_roofline.svg" alt="A100 roofline chart showing prefill near compute ceiling and decode bandwidth-bound regime" loading="lazy" decoding="async">
+      </div>
+      <div class="card-label">Serving profiling</div>
+      <h3>LLM inference profiling: roofline to SLO</h3>
+      <p>Qwen2.5-7B on A100 with vLLM: prefill MFU, decode bandwidth, concurrency scaling, and the overhead wall at c=64.</p>
+      <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
+    </a>
   </div>
 
   <div class="also">

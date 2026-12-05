@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-label="Prefill scaling: TTFT grows superlinearly while marginal ns/token flattens then rises">
+<defs><style>
+.t{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+.s{font-family:"Source Serif 4",Georgia,serif;}
+.m{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+</style></defs>
+<rect width="1200" height="700" fill="#FAF9F5"/>
+<text x="70" y="72" class="m" font-size="13" fill="#B0532F" letter-spacing="2">FIGURE 04 / PREFILL SCALING</text>
+<text x="70" y="118" class="s" font-size="40" fill="#141413" font-weight="600">Prefill is not linear at long context.</text>
+<text x="70" y="152" class="t" font-size="18" fill="#5E5D59">TTFT rises with context length; marginal cost per token flattens, then bends up as attention's FLOP share grows.</text>
+
+<!-- left panel: TTFT -->
+<text x="70" y="210" class="m" font-size="12" fill="#726F68" letter-spacing="1.5">TTFT (MS)</text>
+<g stroke="#E8E5DC" stroke-width="1">
+<line x1="120" y1="250" x2="560" y2="250"/><line x1="120" y1="330" x2="560" y2="330"/>
+<line x1="120" y1="410" x2="560" y2="410"/><line x1="120" y1="490" x2="560" y2="490"/><line x1="120" y1="570" x2="560" y2="570"/>
+</g>
+<g class="m" font-size="12" fill="#726F68" text-anchor="end">
+<text x="105" y="255">600</text><text x="105" y="335">450</text><text x="105" y="415">300</text><text x="105" y="495">150</text><text x="105" y="575">0</text>
+</g>
+<line x1="120" y1="570" x2="560" y2="570" stroke="#D8D4C9"/>
+<!-- x: 128,256,512,1024,2048,4096,8192 mapped 140..540 -->
+<!-- y: 0-600 => 320px, 0.533px/ms ; y=570-v*0.533 -->
+<!-- points: 128:30.88->553.5 256:31.15->553.4 512:45.55->545.7 1024:80.82->526.9 2048:128.59->501.5 4096:257.57->432.7 8192:529.84->287.6 -->
+<polyline points="140,554 200,553 260,546 320,527 380,502 460,433 540,288" fill="none" stroke="#B0532F" stroke-width="2.8"/>
+<g fill="#B0532F">
+<circle cx="140" cy="554" r="4"/><circle cx="200" cy="553" r="4"/><circle cx="260" cy="546" r="4"/><circle cx="320" cy="527" r="4"/><circle cx="380" cy="502" r="4"/><circle cx="460" cy="433" r="4"/><circle cx="540" cy="288" r="5"/>
+</g>
+<g class="m" font-size="10" fill="#726F68" text-anchor="middle">
+<text x="140" y="592">128</text><text x="200" y="592">256</text><text x="260" y="592">512</text><text x="320" y="592">1k</text><text x="380" y="592">2k</text><text x="460" y="592">4k</text><text x="540" y="592">8k</text>
+</g>
+<text x="340" y="618" class="t" font-size="13" fill="#5E5D59" text-anchor="middle">Prompt length (tokens)</text>
+<g class="t" font-size="12" fill="#5E5D59">
+<text x="548" y="285" text-anchor="start">529.8 ms</text>
+<text x="468" y="426" text-anchor="start">257.6 ms</text>
+</g>
+
+<!-- right panel: ns/token -->
+<text x="660" y="210" class="m" font-size="12" fill="#726F68" letter-spacing="1.5">MARGINAL COST (NS / TOKEN)</text>
+<g stroke="#E8E5DC" stroke-width="1">
+<line x1="710" y1="250" x2="1120" y2="250"/><line x1="710" y1="330" x2="1120" y2="330"/>
+<line x1="710" y1="410" x2="1120" y2="410"/><line x1="710" y1="490" x2="1120" y2="490"/><line x1="710" y1="570" x2="1120" y2="570"/>
+</g>
+<g class="m" font-size="12" fill="#726F68" text-anchor="end">
+<text x="695" y="255">260k</text><text x="695" y="335">200k</text><text x="695" y="415">140k</text><text x="695" y="495">80k</text><text x="695" y="575">20k</text>
+</g>
+<line x1="710" y1="570" x2="1120" y2="570" stroke="#D8D4C9"/>
+<!-- 20k-260k => 240k range = 320px, 0.001333 px/ns ; y=570-(v-20000)*0.001333 -->
+<!-- 128:241269->275.0 256:121665->434.4 512:88973->478.0 1024:78923->491.4 2048:62787->513.0 4096:62883->512.8 8192:64677->510.4 -->
+<polyline points="730,275 790,434 850,478 910,491 970,513 1040,513 1100,510" fill="none" stroke="#3A6B8C" stroke-width="2.8"/>
+<g fill="#3A6B8C">
+<circle cx="730" cy="275" r="4"/><circle cx="790" cy="434" r="4"/><circle cx="850" cy="478" r="4"/><circle cx="910" cy="491" r="4"/><circle cx="970" cy="513" r="4"/><circle cx="1040" cy="513" r="4"/><circle cx="1100" cy="510" r="5"/>
+</g>
+<g class="m" font-size="10" fill="#726F68" text-anchor="middle">
+<text x="730" y="592">128</text><text x="790" y="592">256</text><text x="850" y="592">512</text><text x="910" y="592">1k</text><text x="970" y="592">2k</text><text x="1040" y="592">4k</text><text x="1100" y="592">8k</text>
+</g>
+<text x="915" y="618" class="t" font-size="13" fill="#5E5D59" text-anchor="middle">Prompt length (tokens)</text>
+<!-- annotation -->
+<line x1="1040" y1="513" x2="1100" y2="510" stroke="#B0532F" stroke-width="1.5"/>
+<text x="1070" y="545" class="t" font-size="12" fill="#B0532F" text-anchor="middle">+2.9% (4k→8k)</text>
+<text x="1070" y="490" class="t" font-size="12" fill="#5E5D59" text-anchor="middle">attention 5.1%→9.7% of FLOPs</text>
+
+<text x="70" y="675" class="t" font-size="12" fill="#726F68">Source: results/prefill.csv. The fixed ~30 ms engine overhead dominates short prompts; long-context growth exposes the quadratic attention term.</text>
+</svg>

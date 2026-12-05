@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="From roofline to SLO: mapping serving phases to bottlenecks, metrics, and levers">
+<defs><style>
+.t{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+.s{font-family:"Source Serif 4",Georgia,serif;}
+.m{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#726F68"/></marker>
+</defs>
+<rect width="1200" height="620" fill="#FAF9F5"/>
+<text x="70" y="72" class="m" font-size="13" fill="#B0532F" letter-spacing="2">FIGURE 06 / ROOFLINE TO SLO</text>
+<text x="70" y="118" class="s" font-size="40" fill="#141413" font-weight="600">The roofline sets the bound. The SLO sets the target.</text>
+<text x="70" y="152" class="t" font-size="18" fill="#5E5D59">A useful serving diagnosis maps phase → hardware limit → user-facing metric → control lever.</text>
+
+<!-- columns headers -->
+<g class="m" font-size="11" fill="#726F68" letter-spacing="1.2">
+<text x="90" y="205">PHASE</text><text x="330" y="205">ROOFLINE REGIME</text><text x="600" y="205">SLO METRIC</text><text x="860" y="205">PRIMARY LEVERS</text>
+</g>
+<line x1="70" y1="218" x2="1130" y2="218" stroke="#D8D4C9"/>
+
+<!-- row 1 prefill -->
+<rect x="70" y="240" width="190" height="74" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+<text x="165" y="272" class="t" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">Prefill</text>
+<text x="165" y="294" class="m" font-size="11" fill="#726F68" text-anchor="middle">prompt processing</text>
+
+<rect x="310" y="240" width="230" height="74" rx="6" fill="#FBF3EF" stroke="#E8CFC0"/>
+<text x="425" y="270" class="t" font-size="16" fill="#B0532F" text-anchor="middle" font-weight="600">Compute-bound</text>
+<text x="425" y="294" class="t" font-size="12" fill="#7A5A4A" text-anchor="middle">high AI, near 312 TFLOP/s roof</text>
+
+<rect x="590" y="240" width="200" height="74" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+<text x="690" y="272" class="t" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">TTFT</text>
+<text x="690" y="294" class="t" font-size="12" fill="#726F68" text-anchor="middle">time to first token</text>
+
+<rect x="840" y="240" width="290" height="74" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+<text x="985" y="268" class="t" font-size="13" fill="#3D3C38" text-anchor="middle">chunked prefill, kernel fusion,</text>
+<text x="985" y="290" class="t" font-size="13" fill="#3D3C38" text-anchor="middle">lower precision, prompt scheduling</text>
+
+<!-- row 2 decode -->
+<rect x="70" y="340" width="190" height="74" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+<text x="165" y="372" class="t" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">Decode</text>
+<text x="165" y="394" class="m" font-size="11" fill="#726F68" text-anchor="middle">token generation</text>
+
+<rect x="310" y="340" width="230" height="74" rx="6" fill="#F2F6F9" stroke="#C9D7E3"/>
+<text x="425" y="370" class="t" font-size="16" fill="#3A6B8C" text-anchor="middle" font-weight="600">Bandwidth-bound</text>
+<text x="425" y="394" class="t" font-size="12" fill="#5A6E7D" text-anchor="middle">low AI, weight/KV HBM traffic</text>
+
+<rect x="590" y="340" width="200" height="74" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+<text x="690" y="372" class="t" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">TPOT / TBT</text>
+<text x="690" y="394" class="t" font-size="12" fill="#726F68" text-anchor="middle">inter-token latency</text>
+
+<rect x="840" y="340" width="290" height="74" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+<text x="985" y="368" class="t" font-size="13" fill="#3D3C38" text-anchor="middle">batching, KV quantization,</text>
+<text x="985" y="390" class="t" font-size="13" fill="#3D3C38" text-anchor="middle">spec decode, weight quantization</text>
+
+<!-- row 3 high concurrency -->
+<rect x="70" y="440" width="190" height="74" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+<text x="165" y="472" class="t" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">High concurrency</text>
+<text x="165" y="494" class="m" font-size="11" fill="#726F68" text-anchor="middle">many resident sequences</text>
+
+<rect x="310" y="440" width="230" height="74" rx="6" fill="#F6F4EE" stroke="#DDD7C8"/>
+<text x="425" y="470" class="t" font-size="16" fill="#6A5A3A" text-anchor="middle" font-weight="600">Overhead-bound</text>
+<text x="425" y="494" class="t" font-size="12" fill="#726F68" text-anchor="middle">neither roof saturated (c=64)</text>
+
+<rect x="590" y="440" width="200" height="74" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+<text x="690" y="472" class="t" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">Goodput / P99</text>
+<text x="690" y="494" class="t" font-size="12" fill="#726F68" text-anchor="middle">tokens/s meeting SLO</text>
+
+<rect x="840" y="440" width="290" height="74" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+<text x="985" y="468" class="t" font-size="13" fill="#3D3C38" text-anchor="middle">CUDA graphs, better scheduler,</text>
+<text x="985" y="490" class="t" font-size="13" fill="#3D3C38" text-anchor="middle">kernel fusion, admission control</text>
+
+<!-- arrows -->
+<g stroke="#A8A49A" stroke-width="1.4" fill="none" marker-end="url(#a)">
+<line x1="260" y1="277" x2="305" y2="277"/><line x1="540" y1="277" x2="585" y2="277"/><line x1="790" y1="277" x2="835" y2="277"/>
+<line x1="260" y1="377" x2="305" y2="377"/><line x1="540" y1="377" x2="585" y2="377"/><line x1="790" y1="377" x2="835" y2="377"/>
+<line x1="260" y1="477" x2="305" y2="477"/><line x1="540" y1="477" x2="585" y2="477"/><line x1="790" y1="477" x2="835" y2="477"/>
+</g>
+
+<text x="70" y="575" class="t" font-size="13" fill="#726F68">The same GPU can move across these regimes depending on phase, batch/concurrency, context length, and engine overhead. Profiling decides which lever matters.</text>
+</svg>
