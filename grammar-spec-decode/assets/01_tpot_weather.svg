@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-label="Weather-schema benchmark: grammar-masked EAGLE3 beats no-spec and unmasked EAGLE3">
+<defs>
+  <style>
+    .t{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+    .s{font-family:"Source Serif 4",Georgia,serif;}
+    .m{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+  </style>
+</defs>
+<rect width="1200" height="720" fill="#FAF9F5"/>
+<text x="70" y="72" class="m" font-size="13" fill="#B0532F" letter-spacing="2">FIGURE 01 / WEATHER SCHEMA (A100, QWEN2.5-7B + EAGLE3, K=5)</text>
+<text x="70" y="118" class="s" font-size="40" fill="#141413" font-weight="600">Grammar masking makes speculation pay off.</text>
+<text x="70" y="152" class="t" font-size="18" fill="#5E5D59">Time per output token (lower is better). 12 prompts, 3 timed iterations, rotated order.</text>
+
+<!-- grid -->
+<g stroke="#E8E5DC" stroke-width="1">
+  <line x1="160" y1="220" x2="1120" y2="220"/>
+  <line x1="160" y1="300" x2="1120" y2="300"/>
+  <line x1="160" y1="380" x2="1120" y2="380"/>
+  <line x1="160" y1="460" x2="1120" y2="460"/>
+  <line x1="160" y1="540" x2="1120" y2="540"/>
+</g>
+<g class="m" font-size="13" fill="#726F68" text-anchor="end">
+  <text x="145" y="225">12 ms</text>
+  <text x="145" y="305">10</text>
+  <text x="145" y="385">8</text>
+  <text x="145" y="465">6</text>
+  <text x="145" y="545">4</text>
+</g>
+<line x1="160" y1="540" x2="1120" y2="540" stroke="#D8D4C9" stroke-width="1"/>
+
+<!-- bars: scale 0-12ms maps to 540-220 (320px) => 26.666px per ms -->
+<!-- no_spec 11.09 => height 295.7, y=244.3 -->
+<rect x="280" y="244" width="140" height="296" rx="3" fill="#D8D4C9"/>
+<!-- baseline 11.47 => 305.9, y=234.1 -->
+<rect x="560" y="234" width="140" height="306" rx="3" fill="#8C8A84"/>
+<!-- masked 9.61 => 256.3, y=283.7 -->
+<rect x="840" y="284" width="140" height="256" rx="3" fill="#B0532F"/>
+
+<!-- values -->
+<g class="s" font-size="28" fill="#141413" text-anchor="middle" font-weight="600">
+  <text x="350" y="228">11.09 ms</text>
+  <text x="630" y="218">11.47 ms</text>
+  <text x="910" y="268" fill="#B0532F">9.61 ms</text>
+</g>
+<g class="t" font-size="15" fill="#5E5D59" text-anchor="middle">
+  <text x="350" y="575">No speculation</text>
+  <text x="630" y="575">EAGLE3 (unmasked)</text>
+  <text x="910" y="575">EAGLE3 + grammar mask</text>
+</g>
+<g class="m" font-size="12" fill="#726F68" text-anchor="middle">
+  <text x="350" y="598">baseline</text>
+  <text x="630" y="598">0.97× vs no-spec (slower)</text>
+  <text x="910" y="598">1.15× vs no-spec · 1.19× vs baseline</text>
+</g>
+
+<!-- annotation -->
+<line x1="700" y1="234" x2="840" y2="234" stroke="#B0532F" stroke-width="1" stroke-dasharray="5 4"/>
+<line x1="700" y1="284" x2="840" y2="284" stroke="#B0532F" stroke-width="1" stroke-dasharray="5 4"/>
+<line x1="760" y1="234" x2="760" y2="284" stroke="#B0532F" stroke-width="1.5"/>
+<text x="748" y="264" class="m" font-size="13" fill="#B0532F" text-anchor="end">-1.86 ms</text>
+
+<text x="70" y="670" class="t" font-size="13" fill="#726F68">Source: v3-eagle3/eagle3_grammar_b1_results.json (mean ± std over 3 timed iterations). Lower TPOT is better. Batch=1, greedy, A100 80GB.</text>
+</svg>

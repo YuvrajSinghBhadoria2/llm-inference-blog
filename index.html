@@ -1,359 +1,224 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Why LLM Inference Is Expensive (Day 1)</title>
-  <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
-    code{white-space: pre-wrap;}
-    span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
-    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-    /* The extra [class] is a hack that increases specificity enough to
-       override a similar rule in reveal.js */
-    ul.task-list[class]{list-style: none;}
-    ul.task-list li input[type="checkbox"] {
-      font-size: inherit;
-      width: 0.8em;
-      margin: 0 0.8em 0.2em -1.6em;
-      vertical-align: middle;
-    }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
-    /* CSS for syntax highlighting */
-    html { -webkit-text-size-adjust: 100%; }
-    pre > code.sourceCode { white-space: pre; position: relative; }
-    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-    pre > code.sourceCode > span:empty { height: 1.2em; }
-    .sourceCode { overflow: visible; }
-    code.sourceCode > span { color: inherit; text-decoration: inherit; }
-    div.sourceCode { margin: 1em 0; }
-    pre.sourceCode { margin: 0; }
-    @media screen {
-    div.sourceCode { overflow: auto; }
-    }
-    @media print {
-    pre > code.sourceCode { white-space: pre-wrap; }
-    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-    }
-    pre.numberSource code
-      { counter-reset: source-line 0; }
-    pre.numberSource code > span
-      { position: relative; left: -4em; counter-increment: source-line; }
-    pre.numberSource code > span > a:first-child::before
-      { content: counter(source-line);
-        position: relative; left: -1em; text-align: right; vertical-align: baseline;
-        border: none; display: inline-block;
-        -webkit-touch-callout: none; -webkit-user-select: none;
-        -khtml-user-select: none; -moz-user-select: none;
-        -ms-user-select: none; user-select: none;
-        padding: 0 4px; width: 4em;
-        color: #aaaaaa;
-      }
-    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
-      {   }
-    @media screen {
-    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-    }
-    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
-    code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
-    code span.er { color: #ff0000; font-weight: bold; } /* Error */
-    code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-    code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-  </style>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Inference Blog</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141413'/%3E%3Ccircle cx='11' cy='16' r='3' fill='%23B0532F'/%3E%3Ccircle cx='21' cy='16' r='3' fill='%23B0532F' opacity='.55'/%3E%3C/svg%3E">
+<meta name="description" content="Notes and measurements on LLM inference: CPU kernels, quantization, KV cache, attention, and serving systems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF9F5; --ink:#141413; --ink-2:#3D3C38; --muted:#5E5D59; --faint:#726F68;
+  --rule:#E8E5DC; --rule-2:#D8D4C9; --clay:#B0532F; --clay-soft:#F2E4DC;
+  --serif:"Tiempos Text","Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"kern" 1,"liga" 1;}
+a{color:inherit;text-decoration:none;}
+a:focus-visible{outline:2px solid var(--clay);outline-offset:3px;}
+img{display:block;max-width:100%;height:auto;}
+.topbar{padding:20px 0 8px;}
+.nav{max-width:1280px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;}
+.nav-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.nav-right{justify-content:flex-end;}
+.pill{display:inline-flex;align-items:center;gap:5px;font:500 12.5px/1 var(--sans);color:var(--ink);background:rgba(255,255,255,.45);border:1px solid var(--rule-2);border-radius:999px;padding:9px 15px;transition:background .15s,border-color .15s;}
+.pill:hover{background:#fff;border-color:var(--ink);}
+.wordmark{font:600 18px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);white-space:nowrap;}
+.wordmark:hover{color:var(--ink);}
+.wrap{max-width:1280px;margin:0 auto;padding:0 40px;}
+
+.hero{padding:56px 0 44px;border-bottom:1px solid var(--rule-2);}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--clay);margin:0 0 20px;}
+h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin:0;max-width:10em;color:var(--ink);}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:40px;align-items:end;}
+.hero-lead{font:400 19px/1.65 var(--serif);color:var(--muted);max-width:34em;margin:0;justify-self:end;}
+.hero-meta{margin-top:28px;display:flex;gap:18px;flex-wrap:wrap;font:400 12px/1.5 var(--mono);color:var(--faint);letter-spacing:.02em;}
+
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:28px 0 18px;border-bottom:1px solid var(--rule);}
+.section-head h2{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0;}
+.section-head .count{font:400 12px/1 var(--mono);color:var(--faint);}
+
+/* featured */
+.featured{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:0;border-bottom:1px solid var(--rule-2);text-decoration:none;}
+.featured-media{background:#F7F6F2;overflow:hidden;aspect-ratio:16/10;border-right:1px solid var(--rule);display:flex;align-items:center;justify-content:center;padding:28px;}
+.featured-media img{width:100%;height:100%;object-fit:contain;filter:saturate(.82) contrast(1.01);transition:transform .35s ease,filter .35s ease;}
+.featured:hover .featured-media img{transform:scale(1.01);filter:saturate(1) contrast(1.01);}
+.featured-body{padding:34px 0 34px 40px;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;}
+.card-label{display:flex;align-items:center;gap:10px;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--clay);margin-bottom:18px;}
+.card-label .dot{width:3px;height:3px;border-radius:50%;background:var(--rule-2);}
+.card-label .muted{color:var(--faint);}
+.featured h3{font:600 clamp(28px,3.2vw,42px)/1.12 var(--serif);letter-spacing:-.02em;margin:0 0 16px;color:var(--ink);max-width:12em;text-wrap:balance;}
+.featured p{font:400 17px/1.7 var(--serif);color:var(--muted);margin:0;max-width:32em;}
+.read-more{margin-top:24px;font:500 13px/1 var(--sans);color:var(--ink);display:inline-flex;align-items:center;gap:8px;}
+.read-more span{transition:transform .15s ease;}
+.featured:hover .read-more span,.post-card:hover .read-more span{transform:translateX(4px);}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;}
+.post-card{display:flex;flex-direction:column;padding:28px 28px 30px 0;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);min-width:0;text-decoration:none;}
+.post-card:nth-child(3n){border-right:0;padding-right:0;padding-left:28px;}
+.post-card:nth-child(3n+2){padding-left:28px;padding-right:28px;}
+.post-card:nth-child(3n+1){padding-left:0;}
+.post-media{background:#F7F6F2;overflow:hidden;aspect-ratio:4/3;margin-bottom:20px;border-radius:2px;display:flex;align-items:center;justify-content:center;padding:18px;}
+.post-media img{width:100%;height:100%;object-fit:contain;filter:saturate(.82) contrast(1.01);transition:transform .35s ease,filter .35s ease;}
+.post-card:hover .post-media img{transform:scale(1.01);filter:saturate(1) contrast(1.01);}
+.post-card .card-label{margin-bottom:14px;}
+.post-card h3{font:600 24px/1.2 var(--serif);letter-spacing:-.012em;margin:0 0 12px;color:var(--ink);text-wrap:balance;}
+.post-card p{font:400 15px/1.7 var(--serif);color:var(--muted);margin:0;max-width:30em;}
+.post-card .read-more{margin-top:20px;font-size:12.5px;color:var(--muted);}
+.post-card:hover .read-more{color:var(--ink);}
+
+/* note row */
+.also{padding:28px 0 0;border-bottom:1px solid var(--rule);}
+.note-row{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:24px;align-items:baseline;padding:20px 0;border-top:1px solid var(--rule);text-decoration:none;}
+.note-row:first-child{border-top:0;}
+.note-meta{font:400 11px/1.5 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase;}
+.note-row h3{font:500 18px/1.35 var(--serif);margin:0;color:var(--ink);letter-spacing:-.005em;}
+.note-row p{font:400 14px/1.6 var(--sans);color:var(--muted);margin:6px 0 0;}
+.note-arrow{font:400 14px/1 var(--sans);color:var(--faint);transition:transform .15s ease,color .15s ease;}
+.note-row:hover .note-arrow{transform:translateX(4px);color:var(--clay);}
+.note-row:hover h3{color:var(--clay);}
+
+.foot{margin-top:56px;border-top:1px solid var(--rule-2);padding:24px 0 72px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font:400 11.5px/1.7 var(--mono);color:var(--muted);}
+.foot a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--rule-2);}
+.foot a:hover{color:var(--clay);text-decoration-color:var(--clay);}
+.foot-right{display:flex;gap:18px;flex-wrap:wrap;}
+
+@media (max-width:1180px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:22px;}
+  .hero-lead{justify-self:start;max-width:38em;}
+}
+@media (max-width:980px){
+  .featured{grid-template-columns:minmax(0,1fr);}
+  .featured-media{border-right:0;border-bottom:1px solid var(--rule);aspect-ratio:16/9;}
+  .featured-body{padding:28px 0 30px;}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .post-card:nth-child(3n){border-right:1px solid var(--rule);padding-right:28px;padding-left:0;}
+  .post-card:nth-child(2n){border-right:0;padding-right:0;padding-left:28px;}
+  .post-card:nth-child(3n+2){padding-left:0;padding-right:28px;}
+  .post-card:nth-child(odd){padding-left:0;}
+}
+@media (max-width:720px){
+  .nav{padding:0 20px;gap:10px;grid-template-columns:auto 1fr auto;}
+  .nav-group:first-child{display:none;}
+  .nav-right{grid-column:3;justify-self:end;}
+  .nav-right .pill:last-child{display:none;}
+  .wordmark{font-size:16px;}.pill{padding:7px 12px;font-size:12px;}
+  .wrap{padding:0 20px;}
+  .hero{padding:40px 0 32px;}
+  h1{font-size:clamp(36px,10vw,52px);}
+  .hero-lead{font-size:17px;}
+  .grid{grid-template-columns:minmax(0,1fr);}
+  .post-card,.post-card:nth-child(3n),.post-card:nth-child(3n+2),.post-card:nth-child(2n){border-right:0;padding-left:0;padding-right:0;}
+  .note-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;}
+  .note-meta{grid-column:1/-1;}
+}
+</style>
 </head>
 <body>
-<header id="title-block-header">
-<h1 class="title">Why LLM Inference Is Expensive (Day 1)</h1>
+<header class="topbar">
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-group">
+      <a class="pill" href="#posts">All posts</a>
+      <a class="pill" href="https://github.com/YuvrajSinghBhadoria2">GitHub</a>
+    </div>
+    <a class="wordmark" href="./" aria-label="LLM Inference Blog">LLM Inference</a>
+    <div class="nav-group nav-right">
+      <a class="pill" href="https://github.com/YuvrajSinghBhadoria2/torchless">Torchless <span aria-hidden="true">&#8599;</span></a>
+      <a class="pill" href="https://github.com/YuvrajSinghBhadoria2/ternary">Ternary <span aria-hidden="true">&#8599;</span></a>
+    </div>
+  </nav>
 </header>
-<h1
-id="why-llm-inference-is-expensive-prefill-decode-kv-cache-and-pagedattention-with-a-measured-baseline">Why
-LLM Inference Is Expensive: Prefill, Decode, KV-Cache, and
-PagedAttention (with a Measured Baseline)</h1>
-<p>Day 1 of my series on LLM inference optimization. By Yuvraj Singh
-Bhadoria.</p>
-<p>This is the part of AI engineering that is badly understaffed and, in
-my opinion, where a lot of real money is quietly saved or wasted. I am
-writing these as I learn, measuring everything instead of trusting
-marketing.</p>
-<h2 id="the-question">0. The question</h2>
-<p>When you send a prompt to an LLM, you pay for compute. But what
-exactly are you paying for? Why does a long answer cost more than a
-short question? And why is serving many users at once hard?</p>
-<p>To answer that, you have to understand two phases of generation, a
-cache, and how the serving system manages memory. Let’s go in order.</p>
-<h2 id="two-phases-prefill-and-decode">1. Two phases: Prefill and
-Decode</h2>
-<p>An LLM does not “answer” your prompt in one step. It runs in two
-distinct phases.</p>
-<p>Prefill reads your entire prompt (all N tokens) in parallel and
-produces the first output token, while saving the internal state it
-needs later. Decode then generates the answer one token at a time, each
-step looking at everything generated so far.</p>
-<figure>
-<img src="assets/prefill-decode-phases.png"
-alt="Prefill vs Decode: prompt enters prefill in parallel and produces the KV-cache, then sequential token generation during decode" />
-<figcaption aria-hidden="true">Prefill vs Decode: prompt enters prefill
-in parallel and produces the KV-cache, then sequential token generation
-during decode</figcaption>
-</figure>
-<p>Prefill is compute-bound (GPU busy). Decode is memory-bound (GPU
-waits on RAM). The word-by-word decode phase is where the bill comes
-from.</p>
-<p>My take: the speed you feel (tokens per second) is governed by
-decode, not prefill. When someone says “this model is slow,” they
-usually mean decode is slow, and decode is slow because of memory, not
-because the math is hard.</p>
-<h2 id="the-kv-cache-why-context-length-equals-memory">2. The KV-Cache:
-why context length equals memory</h2>
-<p>During decode, each new token must look at all previous tokens. To
-avoid recomputing, the model caches two vectors per token it has seen:
-Key (K) and Value (V). This is the KV-cache, and it lives in limited GPU
-memory.</p>
-<figure>
-<img src="assets/kv-cache-evolution.png"
-alt="KV-Cache: tokens produce K/V states that accumulate in GPU memory, growing with context length" />
-<figcaption aria-hidden="true">KV-Cache: tokens produce K/V states that
-accumulate in GPU memory, growing with context length</figcaption>
-</figure>
-<p>Longer conversation means more tokens means bigger KV-cache means
-more GPU memory. Context length is a memory problem, not just a compute
-problem.</p>
-<p>My take: at serving time the KV-cache is often what fills the GPU,
-not the model weights. That is why “support 100k context” is mostly an
-infrastructure promise.</p>
-<h2 id="batching-and-why-the-naive-version-wastes-memory">3. Batching:
-and why the naive version wastes memory</h2>
-<p>Serving one request at a time leaves the GPU idle between decode
-steps. Batching processes multiple requests together, but the naive
-implementation pads every request to the longest one and reserves
-max-length KV-cache for each, wasting memory that could hold more
-users.</p>
-<figure>
-<img src="assets/pagedattention-comparison.png"
-alt="Naive batching vs PagedAttention: large reserved KV regions with unused space versus dynamically allocated physical KV blocks via a block table" />
-<figcaption aria-hidden="true">Naive batching vs PagedAttention: large
-reserved KV regions with unused space versus dynamically allocated
-physical KV blocks via a block table</figcaption>
-</figure>
-<p>In the worst case (three tiny requests padded to a huge max), about
-98% of reserved cache is empty. Real traffic wastes less, often 20 to
-50%, but the principle holds: reserved memory you do not use is capacity
-you cannot sell.</p>
-<p>My take: reserving memory you do not use is like renting a warehouse
-and leaving it empty. You pay for it and cannot put customers in it.</p>
-<h2 id="pagedattention-vllm-the-fix">4. PagedAttention (vLLM): the
-fix</h2>
-<p>PagedAttention borrows virtual-memory paging from operating systems.
-Instead of one big reserved block per request, the KV-cache is split
-into small fixed-size blocks, allocated only as needed, anywhere in
-memory, tracked by a block table.</p>
-<p>The same illustration above (Naive vs PagedAttention) is the core
-idea: no fragmentation, continuous batching (finished requests free
-blocks instantly), and prefix sharing across users with the same system
-prompt. Result: far more concurrent users on the same hardware, which
-means higher throughput. This is the core idea behind vLLM.</p>
-<p>My take: PagedAttention does not make the attention math faster. It
-makes memory management efficient. A lot of “inference speedups” are
-actually memory-management wins. Debug a slow server by asking first
-whether you are memory-bound before blaming the model.</p>
-<h2 id="continuous-batching-scheduling-not-just-memory">5. Continuous
-batching: scheduling, not just memory</h2>
-<p>Static batching waits for the slowest request to finish before
-admitting new ones. Continuous (iteration-level) batching admits a new
-request the moment a slot frees and evicts finished ones
-immediately.</p>
-<figure>
-<img src="assets/continuous-vs-static-batching.png"
-alt="Continuous batching: a central GPU engine processing multiple request cards concurrently, finished requests exit and new ones enter the freed slots, with GPU utilization rising" />
-<figcaption aria-hidden="true">Continuous batching: a central GPU engine
-processing multiple request cards concurrently, finished requests exit
-and new ones enter the freed slots, with GPU utilization
-rising</figcaption>
-</figure>
-<p>Real measurements (always ask: versus what baseline, on what model,
-on what hardware): Anyscale reported vLLM about 23x over naive
-HuggingFace Transformers (OPT-13B, A100), roughly 2x over TGI, and Orca
-reported 36.9x over FasterTransformer (GPT-3 175B). None is universal,
-but the mechanism is durable: re-deciding the batch every decode step
-keeps the GPU full.</p>
-<p>My take: batching raises arithmetic intensity (weights loaded once,
-used for many sequences), pushing decode toward compute-bound. But
-larger batches raise per-request latency. Throughput and latency are
-traded, not both maximized.</p>
-<h2 id="my-measured-baseline">6. My measured baseline</h2>
-<p>Theory is cheap. Numbers are not. I installed vLLM on a Colab T4 GPU
-and measured actual throughput.</p>
-<p>Setup - Model: facebook/opt-125m - Hardware: NVIDIA Tesla T4 (15 GB)
-- Engine: vLLM 0.27.1, half precision - Method: 3 runs, 128 tokens each,
-temperature 0.7</p>
-<p>Result</p>
-<table>
-<thead>
-<tr>
-<th>Run</th>
-<th>Tokens</th>
-<th>Time (s)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>128</td>
-<td>0.39</td>
-</tr>
-<tr>
-<td>2</td>
-<td>128</td>
-<td>0.40</td>
-</tr>
-<tr>
-<td>3</td>
-<td>128</td>
-<td>0.46</td>
-</tr>
-<tr>
-<td>Avg</td>
-<td>128</td>
-<td>0.42</td>
-</tr>
-</tbody>
-</table>
-<p>That is about 308 tokens/sec. This is my “before” number, the decode
-speed of this model on this hardware, unoptimized beyond half-precision.
-Every technique I learn from here will be measured against it.</p>
-<p>Reproduce it:</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> openai <span class="im">import</span> OpenAI</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>client <span class="op">=</span> OpenAI(base_url<span class="op">=</span><span class="st">&quot;http://localhost:8000/v1&quot;</span>, api_key<span class="op">=</span><span class="st">&quot;EMPTY&quot;</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>prompt <span class="op">=</span> <span class="st">&quot;The history of artificial intelligence is&quot;</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.time()</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> client.completions.create(</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    model<span class="op">=</span><span class="st">&quot;facebook/opt-125m&quot;</span>,</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    prompt<span class="op">=</span>prompt,</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    max_tokens<span class="op">=</span><span class="dv">128</span>,</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    temperature<span class="op">=</span><span class="fl">0.7</span>,</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((r.usage.completion_tokens) <span class="op">/</span> (time.time() <span class="op">-</span> t0), <span class="st">&quot;tok/s&quot;</span>)</span></code></pre></div>
-<p>My take on this number: ~308 tok/s is the speed of the whole round
-trip (HTTP, tokenization, GPU decode, sampling, serialization), not a
-pure GPU kernel number. So if quantization in Day 2 barely moves it,
-that may mean client overhead is hiding the gain, not that quantization
-failed. Know exactly what a benchmark is measuring.</p>
-<h2 id="takeaway">Takeaway</h2>
-<p>Inference cost is not magic. It comes down to three things:</p>
-<ol type="1">
-<li>Prefill vs decode. Decode (one token at a time) is the slow,
-memory-bound phase.</li>
-<li>KV-cache memory. Every token stored costs GPU RAM. Long context
-equals big cache.</li>
-<li>Batching efficiency. Naive batching wastes cache. Paged and
-continuous batching use it.</li>
-</ol>
-<p>Optimize those three and you cut the bill without touching model
-quality. That is the whole game of inference optimization.</p>
-<h2 id="day-1-summary">Day 1 summary</h2>
-<figure>
-<img src="assets/llm-pipeline-flow.png"
-alt="Day 1 summary: Prefill to Decode to KV Cache to Batching to PagedAttention, ending in higher GPU utilization and throughput" />
-<figcaption aria-hidden="true">Day 1 summary: Prefill to Decode to KV
-Cache to Batching to PagedAttention, ending in higher GPU utilization
-and throughput</figcaption>
-</figure>
-<h2 id="next-day-2">Next (Day 2)</h2>
-<p>Quantization. Shrink the model weights so each decode step loads less
-from memory, then re-measure. We will see if ~308 tok/s goes up, and be
-honest about how much of the gain is real versus measurement noise.</p>
-<h2 id="additional-diagrams">Additional diagrams</h2>
-<figure>
-<img src="assets/kv-cache-computation.png"
-alt="KV-cache Q·Kᵀ·V computation and caching" />
-<figcaption aria-hidden="true">KV-cache Q·Kᵀ·V computation and
-caching</figcaption>
-</figure>
-<figure>
-<img src="assets/pagedattention-blocktable.png"
-alt="PagedAttention block table: logical to physical blocks" />
-<figcaption aria-hidden="true">PagedAttention block table: logical to
-physical blocks</figcaption>
-</figure>
-<figure>
-<img src="assets/batching-types.png"
-alt="Static, dynamic, and continuous batching types" />
-<figcaption aria-hidden="true">Static, dynamic, and continuous batching
-types</figcaption>
-</figure>
-<figure>
-<img src="assets/naive-static-batching.png"
-alt="Naive / static batching" />
-<figcaption aria-hidden="true">Naive / static batching</figcaption>
-</figure>
-<h2 id="visual-references">Visual references</h2>
-<p>The diagrams in this article are original illustrations created for
-this series. Their technical concepts were informed by NVIDIA’s
-inference optimization material, the JAX Scaling Book’s inference
-chapter (MIT licensed), and the PagedAttention/vLLM work. Source images
-per component:</p>
-<ul>
-<li>Prefill vs Decode: NVIDIA KV-caching diagram
-(<code>developer-blogs.nvidia.com/wp-content/uploads/2023/11/key-value-caching_.png</code>);
-JAX <code>cached-inference.png</code>
-(<code>raw.githubusercontent.com/jax-ml/scaling-book/main/assets/img/cached-inference.png</code>).</li>
-<li>KV Cache: NVIDIA KV-caching diagram (above); JAX
-<code>naive-inference.png</code>
-(<code>raw.githubusercontent.com/jax-ml/scaling-book/main/assets/img/naive-inference.png</code>).</li>
-<li>Naive Batching vs PagedAttention: NVIDIA memory
-wastage/fragmentation
-(<code>developer-blogs.nvidia.com/wp-content/uploads/2023/11/memory-wastage-fragmentation-inefficient-kv-cache.png</code>);
-JAX <code>paged-attention.png</code>
-(<code>raw.githubusercontent.com/jax-ml/scaling-book/main/assets/img/paged-attention.png</code>).</li>
-<li>Continuous Batching: JAX <code>continuous-batching.gif</code>
-(<code>raw.githubusercontent.com/jax-ml/scaling-book/main/assets/img/continuous-batching.gif</code>);
-JAX <code>interleaving.png</code> and <code>disaggregation.png</code>
-(same path).</li>
-<li>Day 1 Summary: NVIDIA Dynamo architecture flow
-(<code>docs.dynamo.nvidia.com/dynamo/design-docs/architecture-flow</code>).</li>
-</ul>
-<h2 id="references">References</h2>
-<ul>
-<li>Kwon et al., vLLM: Easy, Fast, and Cheap LLM Serving with
-PagedAttention, 2023.</li>
-<li>Yu et al., Orca: A Generalization of Batch Processing for NLP
-Services, OSDI 2022.</li>
-<li>NVIDIA Tesla T4 datasheet.</li>
-<li>OPT model card, Meta AI / Hugging Face.</li>
-</ul>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Research notes / LLM inference</p>
+    <div class="hero-grid">
+      <h1>Notes from the<br>inference stack.</h1>
+      <p class="hero-lead">Measurements, kernels, and small systems for running language models. Written from real runs on real hardware, with the limits stated plainly.</p>
+    </div>
+    <div class="hero-meta">
+      <span>CPU &middot; GPU &middot; quantization &middot; serving</span>
+    </div>
+  </section>
+
+  <div class="section-head" id="posts">
+    <h2>All posts</h2>
+    <span class="count">5 posts</span>
+  </div>
+
+  <a class="featured" href="torchless/">
+    <div class="featured-media">
+      <img src="torchless/assets/04_roofline.png" alt="Torchless roofline chart showing decode throughput against the memory wall" loading="eager" decoding="async">
+    </div>
+    <div class="featured-body">
+      <div class="card-label">CPU inference</div>
+      <h3>Torchless: a Q8_0/Q4_0 CPU inference engine in C and AVX2</h3>
+      <p>A from-scratch decode engine that runs the full single-token forward pass against raw GGUF blocks, and the measurements that say how close it gets to the memory wall.</p>
+      <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
+    </div>
+  </a>
+
+  <div class="grid">
+    <a class="post-card" href="ternary-bitnet/">
+      <div class="post-media">
+        <img src="ternary-bitnet/assets/05_roofline.png" alt="BitNet b1.58 roofline chart showing effective bandwidth near the DRAM ceiling" loading="lazy" decoding="async">
+      </div>
+      <div class="card-label">Ternary inference</div>
+      <h3>BitNet b1.58 on a laptop CPU</h3>
+      <p>A small ternary inference engine for BitNet b1.58: GGUF I2_S weights, an AVX2 GEMV, and measured decode performance on a laptop CPU.</p>
+      <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
+    </a>
+
+    <a class="post-card" href="triton-attention-kernels/">
+      <div class="post-media">
+        <img src="triton-attention-kernels/assets/attn_overview.png" alt="Attention kernel overview diagram" loading="lazy" decoding="async">
+      </div>
+      <div class="card-label">GPU kernels <span class="dot"></span> <span class="muted">Research note</span></div>
+      <h3>The three attention kernels behind LLM inference</h3>
+      <p>Prefill, decode, and paged attention written in portable Triton on a free Colab T4, with measured baselines.</p>
+      <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
+    </a>
+
+    <a class="post-card" href="kv-cache-quant/">
+      <div class="post-media">
+        <img src="kv-cache-quant/assets/kv_memory.png" alt="KV cache memory chart" loading="lazy" decoding="async">
+      </div>
+      <div class="card-label">Quantization <span class="dot"></span> <span class="muted">Research note</span></div>
+      <h3>KV-cache quantization: the experiments</h3>
+      <p>Measured FP16, INT8, and INT4 KV-cache tradeoffs — memory, quality, and where the savings actually come from.</p>
+      <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
+    </a>
+
+    <a class="post-card" href="grammar-spec-decode/">
+      <div class="post-media">
+        <img src="grammar-spec-decode/assets/01_tpot_weather.svg" alt="Chart showing grammar-masked EAGLE3 reducing TPOT under JSON schema constraints" loading="lazy" decoding="async">
+      </div>
+      <div class="card-label">Speculative decoding</div>
+      <h3>Grammar-aware speculative decoding</h3>
+      <p>Grammar-masked EAGLE3 drafting for JSON/tool-calling workloads, measured end-to-end on vLLM with negative results kept.</p>
+      <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
+    </a>
+  </div>
+
+  <div class="also">
+    <a class="note-row" href="inference-basics/">
+      <div class="note-meta">Foundations</div>
+      <div>
+        <h3>Why LLM inference is expensive</h3>
+        <p>Prefill, decode, the KV cache, and PagedAttention — with a measured baseline.</p>
+      </div>
+      <div class="note-arrow" aria-hidden="true">&rarr;</div>
+    </a>
+  </div>
+
+
+</main>
 </body>
 </html>

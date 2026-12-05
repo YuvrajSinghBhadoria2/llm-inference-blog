@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-label="Hard enum-heavy tool schema: masking restores validity and speeds up decoding">
+<defs>
+  <style>
+    .t{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+    .s{font-family:"Source Serif 4",Georgia,serif;}
+    .m{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+  </style>
+</defs>
+<rect width="1200" height="760" fill="#FAF9F5"/>
+<text x="70" y="72" class="m" font-size="13" fill="#B0532F" letter-spacing="2">FIGURE 02 / ENUM-HEAVY TOOL SCHEMA (HARDER CASE)</text>
+<text x="70" y="118" class="s" font-size="40" fill="#141413" font-weight="600">On hard schemas, masking also restores validity.</text>
+<text x="70" y="152" class="t" font-size="18" fill="#5E5D59">Unmasked EAGLE3 degrades to 3/8 valid outputs; grammar masking restores 5/8 and is fastest.</text>
+
+<!-- left panel: TPOT -->
+<text x="70" y="210" class="m" font-size="12" fill="#726F68" letter-spacing="1.5">TPOT (MS, LOWER IS BETTER)</text>
+<g stroke="#E8E5DC" stroke-width="1">
+  <line x1="120" y1="250" x2="560" y2="250"/>
+  <line x1="120" y1="330" x2="560" y2="330"/>
+  <line x1="120" y1="410" x2="560" y2="410"/>
+  <line x1="120" y1="490" x2="560" y2="490"/>
+  <line x1="120" y1="570" x2="560" y2="570"/>
+</g>
+<g class="m" font-size="12" fill="#726F68" text-anchor="end">
+  <text x="105" y="255">14</text><text x="105" y="335">12</text><text x="105" y="415">10</text><text x="105" y="495">8</text><text x="105" y="575">6</text>
+</g>
+<line x1="120" y1="570" x2="560" y2="570" stroke="#D8D4C9"/>
+<!-- scale 6-14ms => 8ms range = 320px, 40px/ms. y = 570 - (v-6)*40 -->
+<!-- no_spec 11.017 => (5.017)*40=200.7 => y=369.3 h=200.7 -->
+<rect x="160" y="369" width="90" height="201" rx="3" fill="#D8D4C9"/>
+<!-- baseline 13.536 => (7.536)*40=301.4 => y=268.6 -->
+<rect x="295" y="269" width="90" height="301" rx="3" fill="#C97A6A"/>
+<!-- masked 10.366 => (4.366)*40=174.6 => y=395.4 -->
+<rect x="430" y="395" width="90" height="175" rx="3" fill="#B0532F"/>
+<g class="s" font-size="24" text-anchor="middle" font-weight="600">
+  <text x="205" y="355" fill="#141413">11.02</text>
+  <text x="340" y="255" fill="#A04A3A">13.54</text>
+  <text x="475" y="381" fill="#B0532F">10.37</text>
+</g>
+<g class="t" font-size="13" fill="#5E5D59" text-anchor="middle">
+  <text x="205" y="600">No spec</text><text x="340" y="600">EAGLE3</text><text x="475" y="600">+ mask</text>
+</g>
+<g class="m" font-size="11" fill="#726F68" text-anchor="middle">
+  <text x="340" y="620">0.82× (slower)</text><text x="475" y="620">1.31× vs baseline</text>
+</g>
+
+<!-- right panel: acceptance + validity -->
+<text x="660" y="210" class="m" font-size="12" fill="#726F68" letter-spacing="1.5">ACCEPTANCE (TOK/PROPOSE) &amp; VALIDITY</text>
+<g stroke="#E8E5DC" stroke-width="1">
+  <line x1="700" y1="250" x2="1120" y2="250"/>
+  <line x1="700" y1="330" x2="1120" y2="330"/>
+  <line x1="700" y1="410" x2="1120" y2="410"/>
+  <line x1="700" y1="490" x2="1120" y2="490"/>
+  <line x1="700" y1="570" x2="1120" y2="570"/>
+</g>
+<g class="m" font-size="12" fill="#726F68" text-anchor="end">
+  <text x="685" y="255">2.0</text><text x="685" y="335">1.5</text><text x="685" y="415">1.0</text><text x="685" y="495">0.5</text><text x="685" y="575">0</text>
+</g>
+<line x1="700" y1="570" x2="1120" y2="570" stroke="#D8D4C9"/>
+<!-- scale 0-2.0 => 320px, 160px per 1.0. y=570-v*160 -->
+<!-- baseline 1.203 => 192.5, y=377.5 -->
+<rect x="790" y="378" width="90" height="192" rx="3" fill="#C97A6A"/>
+<!-- masked 1.807 => 289.1, y=280.9 -->
+<rect x="960" y="281" width="90" height="289" rx="3" fill="#B0532F"/>
+<g class="s" font-size="24" text-anchor="middle" font-weight="600">
+  <text x="835" y="364" fill="#A04A3A">1.20</text>
+  <text x="1005" y="267" fill="#B0532F">1.81</text>
+</g>
+<g class="t" font-size="13" fill="#5E5D59" text-anchor="middle">
+  <text x="835" y="600">EAGLE3</text><text x="1005" y="600">+ mask</text>
+</g>
+<g class="m" font-size="11" fill="#726F68" text-anchor="middle">
+  <text x="1005" y="620">+50.2% acceptance</text>
+</g>
+
+<!-- validity badges -->
+<g class="t" font-size="13">
+  <rect x="160" y="640" width="250" height="44" rx="4" fill="#F1EEE6" stroke="#E8E5DC"/>
+  <text x="180" y="667" fill="#5E5D59">No spec valid:</text><text x="285" y="667" fill="#141413" font-weight="600">5 / 8</text>
+  <rect x="430" y="640" width="250" height="44" rx="4" fill="#FBF0EC" stroke="#E8CFC4"/>
+  <text x="450" y="667" fill="#5E5D59">EAGLE3 valid:</text><text x="555" y="667" fill="#A04A3A" font-weight="600">3 / 8  (degraded)</text>
+  <rect x="700" y="640" width="250" height="44" rx="4" fill="#F6ECE7" stroke="#E2C9BB"/>
+  <text x="720" y="667" fill="#5E5D59">+ mask valid:</text><text x="815" y="667" fill="#B0532F" font-weight="600">5 / 8  (restored)</text>
+</g>
+
+<text x="70" y="730" class="t" font-size="13" fill="#726F68">Source: v3-eagle3/tool_fixed_results.json. 8 prompts, enum-heavy tool-call schema, A100 80GB. FSM replay rejections: 0/2387.</text>
+</svg>

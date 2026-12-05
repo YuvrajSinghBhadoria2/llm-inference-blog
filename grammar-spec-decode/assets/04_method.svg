@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="Grammar mask inserted into the EAGLE3 draft loop before argmax">
+<defs>
+  <style>
+    .t{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+    .s{font-family:"Source Serif 4",Georgia,serif;}
+    .m{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+  </style>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#726F68"/>
+  </marker>
+  <marker id="arrc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#B0532F"/>
+  </marker>
+</defs>
+<rect width="1200" height="620" fill="#FAF9F5"/>
+<text x="70" y="72" class="m" font-size="13" fill="#B0532F" letter-spacing="2">FIGURE 04 / METHOD</text>
+<text x="70" y="118" class="s" font-size="40" fill="#141413" font-weight="600">Mask the draft logits inside the proposer.</text>
+<text x="70" y="152" class="t" font-size="18" fill="#5E5D59">The xgrammar bitmask is applied after <tspan class="m" font-size="16">compute_logits</tspan> and before <tspan class="m" font-size="16">argmax</tspan>, at every draft position.</text>
+
+<!-- boxes -->
+<g font-family="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <!-- draft hidden states -->
+  <rect x="70" y="280" width="190" height="86" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+  <text x="165" y="316" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">Draft hidden</text>
+  <text x="165" y="340" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">states</text>
+
+  <!-- compute logits -->
+  <rect x="320" y="280" width="190" height="86" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+  <text x="415" y="316" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">compute_logits</text>
+  <text x="415" y="340" font-size="13" fill="#726F68" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">target vocab (d2t)</text>
+
+  <!-- grammar mask (highlight) -->
+  <rect x="570" y="265" width="210" height="116" rx="6" fill="#FBF3EF" stroke="#B0532F" stroke-width="2"/>
+  <text x="675" y="305" font-size="18" fill="#B0532F" text-anchor="middle" font-weight="700">Grammar mask</text>
+  <text x="675" y="330" font-size="13" fill="#7A4A3A" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">xgrammar bitmask</text>
+  <text x="675" y="352" font-size="13" fill="#7A4A3A" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">per draft position</text>
+
+  <!-- argmax -->
+  <rect x="840" y="280" width="140" height="86" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+  <text x="910" y="316" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">argmax</text>
+  <text x="910" y="340" font-size="13" fill="#726F68" text-anchor="middle">draft token</text>
+
+  <!-- verify -->
+  <rect x="1030" y="280" width="120" height="86" rx="6" fill="#FFFFFF" stroke="#D8D4C9"/>
+  <text x="1090" y="316" font-size="17" fill="#141413" text-anchor="middle" font-weight="600">Verify</text>
+  <text x="1090" y="340" font-size="13" fill="#726F68" text-anchor="middle">target</text>
+</g>
+
+<!-- arrows -->
+<g stroke="#726F68" stroke-width="1.8" fill="none" marker-end="url(#arr)">
+  <line x1="260" y1="323" x2="315" y2="323"/>
+  <line x1="510" y1="323" x2="565" y2="323"/>
+  <line x1="780" y1="323" x2="835" y2="323"/>
+  <line x1="980" y1="323" x2="1025" y2="323"/>
+</g>
+
+<!-- FSM feedback loop -->
+<path d="M910,366 L910,440 L675,440 L675,386" fill="none" stroke="#B0532F" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrc)"/>
+<text x="795" y="462" class="t" font-size="14" fill="#B0532F" text-anchor="middle">advance grammar state with drafted token</text>
+
+<!-- fresh matcher note -->
+<rect x="570" y="470" width="320" height="56" rx="6" fill="#FFFFFF" stroke="#E8E5DC"/>
+<text x="730" y="495" class="m" font-size="12" fill="#5E5D59" text-anchor="middle">v4: fresh GrammarMatcher per propose()</text>
+<text x="730" y="514" class="m" font-size="12" fill="#5E5D59" text-anchor="middle">replay history — no rollback()</text>
+
+<text x="70" y="580" class="t" font-size="13" fill="#726F68">The mask is a no-op when the drafter is already grammar-safe. Fallback (first grammar-valid token): 0/4486 masks in the measured run.</text>
+</svg>
