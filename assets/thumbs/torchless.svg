@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="">
+<defs>
+  <style>
+    .ink{fill:#141413} .muted{fill:#6A6863} .clay{fill:#B0532F} .paper{fill:#F5F2EB}
+    .line{stroke:#141413;stroke-width:1.2;fill:none} .line-soft{stroke:#CFC9BD;stroke-width:1;fill:none}
+  </style>
+  <pattern id="dot" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r="0.8" fill="#141413" opacity="0.08"/>
+  </pattern>
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch" result="n"/>
+    <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.035 0" result="a"/>
+    <feBlend in="SourceGraphic" in2="a" mode="multiply"/>
+  </filter>
+</defs>
+<rect width="1200" height="900" fill="#F6F3EE"/>
+<rect width="1200" height="900" fill="url(#dot)" opacity="0.5"/>
+<g filter="url(#paper)"><rect width="1200" height="900" fill="transparent"/></g>
+
+  <rect x="70" y="70" width="1060" height="760" fill="none" stroke="#D8D2C8" stroke-width="1.2"/>
+  <g transform="translate(120,170) scale(1.28)">
+    <text x="0" y="-28" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="16" fill="#5E5D59" letter-spacing="4">WEIGHT STREAM</text>
+    <rect x="0" y="0" width="640" height="86" fill="#EAE6DD" stroke="#D2CBC0" stroke-width="1"/>
+    <rect x="0" y="0" width="160" height="86" fill="#CFC7B8"/>
+    <rect x="160" y="0" width="160" height="86" fill="#D8D1C5"/>
+    <rect x="320" y="0" width="160" height="86" fill="#C7BEB0"/>
+    <rect x="480" y="0" width="160" height="86" fill="#DDD6CA"/>
+    <g stroke="#F5F2EB" stroke-width="2">
+      <line x1="160" y1="0" x2="160" y2="86"/><line x1="320" y1="0" x2="320" y2="86"/><line x1="480" y1="0" x2="480" y2="86"/>
+    </g>
+    <rect x="240" y="-6" width="160" height="98" fill="none" stroke="#B0532F" stroke-width="1.5"/>
+    <rect x="240" y="78" width="160" height="4" fill="#B0532F"/>
+    <path d="M320,110 L320,200" stroke="#8A867F" stroke-width="1.2" fill="none"/>
+    <path d="M314,192 L320,204 L326,192" fill="none" stroke="#8A867F" stroke-width="1.2"/>
+    <rect x="200" y="220" width="240" height="170" fill="#FBFAF7" stroke="#141413" stroke-width="1.2"/>
+    <text x="320" y="262" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13" fill="#6A6863" letter-spacing="3" text-anchor="middle">AVX2 CORE</text>
+    <g stroke="#D2CCC1" stroke-width="1">
+      <line x1="240" y1="280" x2="400" y2="280"/><line x1="240" y1="320" x2="400" y2="320"/><line x1="240" y1="360" x2="400" y2="360"/>
+      <line x1="280" y1="280" x2="280" y2="360"/><line x1="320" y1="280" x2="320" y2="360"/><line x1="360" y1="280" x2="360" y2="360"/>
+    </g>
+    <rect x="241" y="281" width="38" height="38" fill="#B0532F" opacity="0.12"/>
+    <rect x="321" y="321" width="38" height="38" fill="#B0532F" opacity="0.12"/>
+    <rect x="361" y="281" width="38" height="38" fill="#B0532F" opacity="0.08"/>
+    <path d="M440,305 L560,305" stroke="#8A867F" stroke-width="1.2" fill="none"/>
+    <path d="M552,299 L564,305 L552,311" fill="none" stroke="#8A867F" stroke-width="1.2"/>
+    <text x="580" y="310" font-family="Source Serif 4,Georgia,serif" font-size="34" fill="#141413" font-style="italic">one token</text>
+  </g>
+</svg>

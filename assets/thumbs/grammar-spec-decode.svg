@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="">
+<defs>
+  <style>
+    .ink{fill:#141413} .muted{fill:#6A6863} .clay{fill:#B0532F} .paper{fill:#F5F2EB}
+    .line{stroke:#141413;stroke-width:1.2;fill:none} .line-soft{stroke:#CFC9BD;stroke-width:1;fill:none}
+  </style>
+  <pattern id="dot" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r="0.8" fill="#141413" opacity="0.08"/>
+  </pattern>
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch" result="n"/>
+    <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.035 0" result="a"/>
+    <feBlend in="SourceGraphic" in2="a" mode="multiply"/>
+  </filter>
+</defs>
+<rect width="1200" height="900" fill="#F6F3EE"/>
+<rect width="1200" height="900" fill="url(#dot)" opacity="0.5"/>
+<g filter="url(#paper)"><rect width="1200" height="900" fill="transparent"/></g>
+
+  <rect x="70" y="70" width="1060" height="760" fill="none" stroke="#D8D2C8" stroke-width="1.2"/>
+  <g transform="translate(70,130) scale(1.45)">
+    <text x="0" y="-24" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="16" fill="#5E5D59" letter-spacing="4">CONSTRAINED DRAFTING</text>
+    <g transform="translate(0,30)">
+      <rect x="0" y="0" width="92" height="56" rx="2" fill="#ECE8DF" stroke="#D2CBC0"/><text x="46" y="35" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="18" fill="#3D3C38" text-anchor="middle">{</text>
+      <rect x="104" y="0" width="120" height="56" rx="2" fill="#ECE8DF" stroke="#D2CBC0"/><text x="164" y="35" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="16" fill="#3D3C38" text-anchor="middle">"city"</text>
+      <rect x="236" y="0" width="56" height="56" rx="2" fill="#ECE8DF" stroke="#D2CBC0"/><text x="264" y="35" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="18" fill="#3D3C38" text-anchor="middle">:</text>
+      <rect x="304" y="0" width="110" height="56" rx="2" fill="#F3E7E3" stroke="#D7B9B0"/><text x="359" y="35" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="16" fill="#A04A3A" text-anchor="middle">null</text>
+      <line x1="418" y1="10" x2="438" y2="30" stroke="#B0532F" stroke-width="1.5"/><line x1="438" y1="10" x2="418" y2="30" stroke="#B0532F" stroke-width="1.5"/>
+      <text x="452" y="26" font-family="Source Serif 4,Georgia,serif" font-size="18" fill="#A04A3A" font-style="italic">invalid</text>
+      <g transform="translate(0,110)">
+        <rect x="0" y="0" width="520" height="54" rx="2" fill="none" stroke="#B0532F" stroke-width="1" stroke-dasharray="6 4" opacity="0.7"/>
+        <text x="260" y="33" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" fill="#B0532F" letter-spacing="3" text-anchor="middle">GRAMMAR MASK / XGRAMMAR</text>
+      </g>
+      <path d="M264,70 L264,104" stroke="#8A867F" stroke-width="1.2" fill="none"/><path d="M258,96 L264,108 L270,96" fill="none" stroke="#8A867F" stroke-width="1.2"/>
+      <g transform="translate(0,210)">
+        <rect x="0" y="0" width="92" height="56" rx="2" fill="#ECE8DF" stroke="#D2CBC0"/><text x="46" y="35" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="18" fill="#3D3C38" text-anchor="middle">{</text>
+        <rect x="104" y="0" width="120" height="56" rx="2" fill="#ECE8DF" stroke="#D2CBC0"/><text x="164" y="35" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="16" fill="#3D3C38" text-anchor="middle">"city"</text>
+        <rect x="236" y="0" width="56" height="56" rx="2" fill="#ECE8DF" stroke="#D2CBC0"/><text x="264" y="35" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="18" fill="#3D3C38" text-anchor="middle">:</text>
+        <rect x="304" y="0" width="110" height="56" rx="2" fill="#E9EFE6" stroke="#B9CBB4"/><text x="359" y="35" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="16" fill="#5A6E52" text-anchor="middle">"SF"</text>
+        <circle cx="438" cy="28" r="10" fill="none" stroke="#7A9A72" stroke-width="1.5"/><path d="M433,28 L437,32 L444,23" fill="none" stroke="#7A9A72" stroke-width="1.5"/>
+        <text x="456" y="33" font-family="Source Serif 4,Georgia,serif" font-size="18" fill="#5A6E52" font-style="italic">valid</text>
+      </g>
+      <path d="M264,178 L264,204" stroke="#8A867F" stroke-width="1.2" fill="none"/><path d="M258,196 L264,208 L270,196" fill="none" stroke="#8A867F" stroke-width="1.2"/>
+    </g>
+  </g>
+</svg>

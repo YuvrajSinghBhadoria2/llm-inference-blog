@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="">
+<defs>
+  <style>
+    .ink{fill:#141413} .muted{fill:#6A6863} .clay{fill:#B0532F} .paper{fill:#F5F2EB}
+    .line{stroke:#141413;stroke-width:1.2;fill:none} .line-soft{stroke:#CFC9BD;stroke-width:1;fill:none}
+  </style>
+  <pattern id="dot" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r="0.8" fill="#141413" opacity="0.08"/>
+  </pattern>
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch" result="n"/>
+    <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.035 0" result="a"/>
+    <feBlend in="SourceGraphic" in2="a" mode="multiply"/>
+  </filter>
+</defs>
+<rect width="1200" height="900" fill="#F6F3EE"/>
+<rect width="1200" height="900" fill="url(#dot)" opacity="0.5"/>
+<g filter="url(#paper)"><rect width="1200" height="900" fill="transparent"/></g>
+
+  <rect x="70" y="70" width="1060" height="760" fill="none" stroke="#D8D2C8" stroke-width="1.2"/>
+  <g transform="translate(130,150) scale(1.28)">
+    <text x="0" y="-22" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="16" fill="#5E5D59" letter-spacing="4">TILED ATTENTION</text>
+    <rect x="0" y="40" width="70" height="280" fill="#E8E3DA" stroke="#D2CBC0" stroke-width="1"/>
+    <text x="35" y="190" font-family="Source Serif 4,Georgia,serif" font-size="42" fill="#141413" text-anchor="middle">Q</text>
+    <rect x="120" y="40" width="280" height="70" fill="#E8E3DA" stroke="#D2CBC0" stroke-width="1"/>
+    <text x="260" y="86" font-family="Source Serif 4,Georgia,serif" font-size="42" fill="#141413" text-anchor="middle">K</text>
+    <rect x="120" y="150" width="280" height="280" fill="#FBFAF7" stroke="#D2CBC0" stroke-width="1"/>
+    <g stroke="#DDD7CC" stroke-width="1">
+      <line x1="190" y1="150" x2="190" y2="430"/><line x1="260" y1="150" x2="260" y2="430"/><line x1="330" y1="150" x2="330" y2="430"/>
+      <line x1="120" y1="220" x2="400" y2="220"/><line x1="120" y1="290" x2="400" y2="290"/><line x1="120" y1="360" x2="400" y2="360"/>
+    </g>
+    <rect x="121" y="151" width="68" height="68" fill="#B0532F" opacity="0.10"/><rect x="191" y="151" width="68" height="68" fill="#B0532F" opacity="0.28"/><rect x="261" y="151" width="68" height="68" fill="#B0532F" opacity="0.06"/><rect x="331" y="151" width="68" height="68" fill="#B0532F" opacity="0.03"/>
+    <rect x="121" y="221" width="68" height="68" fill="#B0532F" opacity="0.05"/><rect x="191" y="221" width="68" height="68" fill="#B0532F" opacity="0.14"/><rect x="261" y="221" width="68" height="68" fill="#B0532F" opacity="0.32"/><rect x="331" y="221" width="68" height="68" fill="#B0532F" opacity="0.08"/>
+    <rect x="121" y="291" width="68" height="68" fill="#B0532F" opacity="0.03"/><rect x="191" y="291" width="68" height="68" fill="#B0532F" opacity="0.07"/><rect x="261" y="291" width="68" height="68" fill="#B0532F" opacity="0.18"/><rect x="331" y="291" width="68" height="68" fill="#B0532F" opacity="0.35"/>
+    <rect x="121" y="361" width="68" height="68" fill="#B0532F" opacity="0.02"/><rect x="191" y="361" width="68" height="68" fill="#B0532F" opacity="0.04"/><rect x="261" y="361" width="68" height="68" fill="#B0532F" opacity="0.10"/><rect x="331" y="361" width="68" height="68" fill="#B0532F" opacity="0.22"/>
+    <rect x="261" y="221" width="68" height="68" fill="none" stroke="#B0532F" stroke-width="1.8"/>
+    <rect x="450" y="150" width="70" height="280" fill="#E8E3DA" stroke="#D2CBC0" stroke-width="1"/>
+    <text x="485" y="300" font-family="Source Serif 4,Georgia,serif" font-size="42" fill="#141413" text-anchor="middle">V</text>
+    <text x="95" y="300" font-family="Source Serif 4,Georgia,serif" font-size="28" fill="#A8A39A" text-anchor="middle">×</text>
+    <text x="425" y="300" font-family="Source Serif 4,Georgia,serif" font-size="28" fill="#A8A39A" text-anchor="middle">×</text>
+  </g>
+</svg>

@@ -37,25 +37,25 @@ img{display:block;max-width:100%;height:auto;}
 .eyebrow{font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--clay);margin:0 0 20px;}
 h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin:0;max-width:10em;color:var(--ink);}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:40px;align-items:end;}
-.hero-lead{font:400 19px/1.65 var(--serif);color:var(--muted);max-width:34em;margin:0;justify-self:end;}
+.hero-lead{font:400 19px/1.7 var(--serif);color:#3F3E3A;max-width:34em;margin:0;justify-self:end;}
 .hero-meta{margin-top:28px;display:flex;gap:18px;flex-wrap:wrap;font:400 12px/1.5 var(--mono);color:var(--faint);letter-spacing:.02em;}
 
 .section-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:28px 0 18px;border-bottom:1px solid var(--rule);}
-.section-head h2{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0;}
+.section-head h2{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#3F3E3A;margin:0;}
 .section-head .count{font:400 12px/1 var(--mono);color:var(--faint);}
 
 /* featured */
 .featured{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:0;border-bottom:1px solid var(--rule-2);text-decoration:none;}
-.featured-media{background:#F7F6F2;overflow:hidden;aspect-ratio:16/10;border-right:1px solid var(--rule);display:flex;align-items:center;justify-content:center;padding:28px;}
-.featured-media img{width:100%;height:100%;object-fit:contain;filter:saturate(.82) contrast(1.01);transition:transform .35s ease,filter .35s ease;}
-.featured:hover .featured-media img{transform:scale(1.01);filter:saturate(1) contrast(1.01);}
+.featured-media{background:#F6F3EE;overflow:hidden;aspect-ratio:16/10;border-right:1px solid var(--rule);display:flex;align-items:center;justify-content:center;padding:0;}
+.featured-media img{width:100%;height:100%;object-fit:cover;object-position:center left;filter:none;transition:transform .45s ease;}
+.featured:hover .featured-media img{transform:scale(1.008);}
 .featured-body{padding:34px 0 34px 40px;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;}
-.card-label{display:flex;align-items:center;gap:10px;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--clay);margin-bottom:18px;}
+.card-label{display:flex;align-items:center;gap:10px;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--clay);margin-bottom:18px;}
 .card-label .dot{width:3px;height:3px;border-radius:50%;background:var(--rule-2);}
-.card-label .muted{color:var(--faint);}
-.featured h3{font:600 clamp(28px,3.2vw,42px)/1.12 var(--serif);letter-spacing:-.02em;margin:0 0 16px;color:var(--ink);max-width:12em;text-wrap:balance;}
-.featured p{font:400 17px/1.7 var(--serif);color:var(--muted);margin:0;max-width:32em;}
-.read-more{margin-top:24px;font:500 13px/1 var(--sans);color:var(--ink);display:inline-flex;align-items:center;gap:8px;}
+.card-label .muted{color:#6A6863;}
+.featured h3{font:600 clamp(30px,3.2vw,44px)/1.1 var(--serif);letter-spacing:-.02em;margin:0 0 16px;color:var(--ink);max-width:11em;text-wrap:balance;}
+.featured p{font:400 17px/1.75 var(--serif);color:#3F3E3A;margin:0;max-width:32em;}
+.read-more{margin-top:24px;font:500 13px/1 var(--sans);color:#141413;display:inline-flex;align-items:center;gap:8px;}
 .read-more span{transition:transform .15s ease;}
 .featured:hover .read-more span,.post-card:hover .read-more span{transform:translateX(4px);}
 
@@ -65,13 +65,13 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
 .post-card:nth-child(3n){border-right:0;padding-right:0;padding-left:28px;}
 .post-card:nth-child(3n+2){padding-left:28px;padding-right:28px;}
 .post-card:nth-child(3n+1){padding-left:0;}
-.post-media{background:#F7F6F2;overflow:hidden;aspect-ratio:4/3;margin-bottom:20px;border-radius:2px;display:flex;align-items:center;justify-content:center;padding:18px;}
-.post-media img{width:100%;height:100%;object-fit:contain;filter:saturate(.82) contrast(1.01);transition:transform .35s ease,filter .35s ease;}
-.post-card:hover .post-media img{transform:scale(1.01);filter:saturate(1) contrast(1.01);}
+.post-media{background:#F6F3EE;overflow:hidden;aspect-ratio:4/3;margin-bottom:20px;border:1px solid #ECE8E0;display:flex;align-items:center;justify-content:center;padding:0;}
+.post-media img{width:100%;height:100%;object-fit:cover;object-position:center;filter:none;transition:transform .45s ease;}
+.post-card:hover .post-media img{transform:scale(1.008);}
 .post-card .card-label{margin-bottom:14px;}
-.post-card h3{font:600 24px/1.2 var(--serif);letter-spacing:-.012em;margin:0 0 12px;color:var(--ink);text-wrap:balance;}
-.post-card p{font:400 15px/1.7 var(--serif);color:var(--muted);margin:0;max-width:30em;}
-.post-card .read-more{margin-top:20px;font-size:12.5px;color:var(--muted);}
+.post-card h3{font:600 25px/1.2 var(--serif);letter-spacing:-.012em;margin:0 0 12px;color:var(--ink);text-wrap:balance;}
+.post-card p{font:400 15.5px/1.75 var(--serif);color:#3F3E3A;margin:0;max-width:30em;}
+.post-card .read-more{margin-top:20px;font:500 12.5px/1 var(--sans);color:#5E5D59;}
 .post-card:hover .read-more{color:var(--ink);}
 
 /* note row */
@@ -80,7 +80,7 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
 .note-row:first-child{border-top:0;}
 .note-meta{font:400 11px/1.5 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase;}
 .note-row h3{font:500 18px/1.35 var(--serif);margin:0;color:var(--ink);letter-spacing:-.005em;}
-.note-row p{font:400 14px/1.6 var(--sans);color:var(--muted);margin:6px 0 0;}
+.note-row p{font:400 14px/1.65 var(--sans);color:#4A4945;margin:6px 0 0;}
 .note-arrow{font:400 14px/1 var(--sans);color:var(--faint);transition:transform .15s ease,color .15s ease;}
 .note-row:hover .note-arrow{transform:translateX(4px);color:var(--clay);}
 .note-row:hover h3{color:var(--clay);}
@@ -126,36 +126,31 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
   <nav class="nav" aria-label="Primary">
     <div class="nav-group">
       <a class="pill" href="#posts">All posts</a>
-      <a class="pill" href="https://github.com/YuvrajSinghBhadoria2">GitHub</a>
     </div>
     <a class="wordmark" href="./" aria-label="LLM Inference Blog">LLM Inference</a>
     <div class="nav-group nav-right">
-      <a class="pill" href="https://github.com/YuvrajSinghBhadoria2/torchless">Torchless <span aria-hidden="true">&#8599;</span></a>
-      <a class="pill" href="https://github.com/YuvrajSinghBhadoria2/ternary">Ternary <span aria-hidden="true">&#8599;</span></a>
+      <a class="pill" href="https://github.com/YuvrajSinghBhadoria2">GitHub <span aria-hidden="true">&#8599;</span></a>
     </div>
   </nav>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">Research notes / LLM inference</p>
+    <p class="eyebrow">Research notes</p>
     <div class="hero-grid">
-      <h1>Notes from the<br>inference stack.</h1>
-      <p class="hero-lead">Measurements, kernels, and small systems for running language models. Written from real runs on real hardware, with the limits stated plainly.</p>
-    </div>
-    <div class="hero-meta">
-      <span>CPU &middot; GPU &middot; quantization &middot; serving</span>
+      <h1>Inference engineering,<br>measured.</h1>
+      <p class="hero-lead">Technical notes on LLM inference performance: kernels, quantization, speculative decoding, and serving. Each post includes measured results, reproduction details, and stated limits.</p>
     </div>
   </section>
 
   <div class="section-head" id="posts">
     <h2>All posts</h2>
-    <span class="count">6 posts</span>
+    <span class="count">7 posts</span>
   </div>
 
   <a class="featured" href="torchless/">
     <div class="featured-media">
-      <img src="torchless/assets/04_roofline.png" alt="Torchless roofline chart showing decode throughput against the memory wall" loading="eager" decoding="async">
+      <img src="assets/thumbs/torchless.svg" alt="Torchless roofline chart showing decode throughput against the memory wall" loading="eager" decoding="async">
     </div>
     <div class="featured-body">
       <div class="card-label">CPU inference</div>
@@ -168,7 +163,7 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
   <div class="grid">
     <a class="post-card" href="ternary-bitnet/">
       <div class="post-media">
-        <img src="ternary-bitnet/assets/05_roofline.png" alt="BitNet b1.58 roofline chart showing effective bandwidth near the DRAM ceiling" loading="lazy" decoding="async">
+        <img src="assets/thumbs/ternary.svg" alt="BitNet b1.58 roofline chart showing effective bandwidth near the DRAM ceiling" loading="lazy" decoding="async">
       </div>
       <div class="card-label">Ternary inference</div>
       <h3>BitNet b1.58 on a laptop CPU</h3>
@@ -178,7 +173,7 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
 
     <a class="post-card" href="triton-attention-kernels/">
       <div class="post-media">
-        <img src="triton-attention-kernels/assets/attn_overview.png" alt="Attention kernel overview diagram" loading="lazy" decoding="async">
+        <img src="assets/thumbs/triton-attention.svg" alt="Attention kernel overview diagram" loading="lazy" decoding="async">
       </div>
       <div class="card-label">GPU kernels <span class="dot"></span> <span class="muted">Research note</span></div>
       <h3>The three attention kernels behind LLM inference</h3>
@@ -188,7 +183,7 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
 
     <a class="post-card" href="kv-cache-quant/">
       <div class="post-media">
-        <img src="kv-cache-quant/assets/kv_memory.png" alt="KV cache memory chart" loading="lazy" decoding="async">
+        <img src="assets/thumbs/kv-cache-quant.svg" alt="KV cache memory chart" loading="lazy" decoding="async">
       </div>
       <div class="card-label">Quantization <span class="dot"></span> <span class="muted">Research note</span></div>
       <h3>KV-cache quantization: the experiments</h3>
@@ -198,7 +193,7 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
 
     <a class="post-card" href="grammar-spec-decode/">
       <div class="post-media">
-        <img src="grammar-spec-decode/assets/01_tpot_weather.svg" alt="Chart showing grammar-masked EAGLE3 reducing TPOT under JSON schema constraints" loading="lazy" decoding="async">
+        <img src="assets/thumbs/grammar-spec-decode.svg" alt="Chart showing grammar-masked EAGLE3 reducing TPOT under JSON schema constraints" loading="lazy" decoding="async">
       </div>
       <div class="card-label">Speculative decoding</div>
       <h3>Grammar-aware speculative decoding</h3>
@@ -208,7 +203,7 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
 
     <a class="post-card" href="vllm-inference-profiling/">
       <div class="post-media">
-        <img src="vllm-inference-profiling/assets/01_roofline.svg" alt="A100 roofline chart showing prefill near compute ceiling and decode bandwidth-bound regime" loading="lazy" decoding="async">
+        <img src="assets/thumbs/vllm-profiling.svg" alt="A100 roofline chart showing prefill near compute ceiling and decode bandwidth-bound regime" loading="lazy" decoding="async">
       </div>
       <div class="card-label">Serving profiling</div>
       <h3>LLM inference profiling: roofline to SLO</h3>
