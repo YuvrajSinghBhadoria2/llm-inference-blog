@@ -4,12 +4,8 @@
     .ink{fill:#141413} .muted{fill:#6A6863} .clay{fill:#B0532F} .paper{fill:#F5F2EB}
     .line{stroke:#141413;stroke-width:1.2;fill:none} .line-soft{stroke:#CFC9BD;stroke-width:1;fill:none}
   </style>
-  <pattern id="dot" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
-    <circle cx="1" cy="1" r="0.8" fill="#141413" opacity="0.08"/>
-  </pattern>
 </defs>
 <rect width="1200" height="900" fill="#F6F3EE"/>
-<rect width="1200" height="900" fill="url(#dot)" opacity="0.5"/>
 
   <rect x="70" y="70" width="1060" height="760" fill="none" stroke="#D8D2C8" stroke-width="1.2"/>
   <g transform="translate(90,110) scale(1.42)">
