@@ -115,6 +115,10 @@ Q8_0 is at the low end of the measured ceiling. Q4_0 is not: it reads half the b
 
 The roofline also sets the honest headline. A from-scratch engine can be at the memory wall and still be only ~10–15% ahead of a mature, heavily optimized project, because both are waiting on DRAM. The win is a tighter stream and less per-token overhead, not an algorithmic shortcut.
 
+![Decode throughput against bytes read per token, with iso-bandwidth lines](assets/05_roofline_scatter.png)
+
+*Figure 5. Decode throughput against bytes read per decoded token. Dashed lines are constant effective bandwidth. The 2B model and the speculative-decode point land on the same family of lines, which is the argument of the whole post in one view: every engine here is trading bytes for time along the same wall.*
+
 ## 5. Threads, and where the 1.16× comes from
 
 If decode is bandwidth-bound, extra cores stop helping once the memory system saturates. On SmolLM2-135M, that happens early.
@@ -129,9 +133,9 @@ Four threads is the reproducible win: 1.10–1.16× across sessions. Single-thre
 
 On MiniCPM5-2B (≈2.4 GB working set per token), the same comparison is 6.7–7.2 tok/s for torchless and 6.3–6.5 tok/s for llama.cpp at four threads, or about 1.05–1.10×.
 
-![Thread scaling and isolated kernel microbenchmark](assets/05_threads.png)
+![Thread scaling and isolated kernel microbenchmark](assets/06_threads.png)
 
-*Figure 5. (a) SmolLM2-135M Q8_0 decode against llama.cpp at 1, 4, and 6 threads, same file and prompt. (b) Isolated single-thread Q8_0 GEMV against ggml's `vec_dot`. The 4-thread win is a systems win; single-core bandwidth is at parity on the largest streams.*
+*Figure 6. (a) SmolLM2-135M Q8_0 decode against llama.cpp at 1, 4, and 6 threads, same file and prompt. (b) Isolated single-thread Q8_0 GEMV against ggml's `vec_dot`. The 4-thread win is a systems win; single-core bandwidth is at parity on the largest streams.*
 
 The microbenchmark separates the two stories. Isolated, one thread, no thread pool:
 
@@ -165,9 +169,9 @@ Single-stream decode re-reads every weight for every token. Speculative decoding
 
 The setup is a SmolLM2-135M Q8_0 draft and a SmolLM2-1.7B Q8_0 target. They must share a tokenizer and vocabulary, and they do. The verifier is `q8_forward_batch()`: a batched Q8_0 GEMM that loads each weight block once and dots it against all `B` input rows.
 
-![Speculative decode throughput, acceptance, and tokens per round](assets/06_spec_decode.png)
+![Speculative decode throughput, acceptance, and tokens per round](assets/07_spec_decode.png)
 
-*Figure 6. (a) Speculative decode throughput for a 1.7B Q8_0 target with a 135M Q8_0 draft, against plain greedy decode. (b) Draft acceptance and tokens accepted per round. Acceptance decays with γ; past γ ≈ 4 the batched verifier is compute-bound and the round costs more than it saves.*
+*Figure 7. (a) Speculative decode throughput for a 1.7B Q8_0 target with a 135M Q8_0 draft, against plain greedy decode. (b) Draft acceptance and tokens accepted per round. Acceptance decays with γ; past γ ≈ 4 the batched verifier is compute-bound and the round costs more than it saves.*
 
 | γ | tok/s | acceptance | tokens / round | parity |
 |---:|---:|---:|---:|---:|
@@ -203,6 +207,10 @@ On the 135M model the single near-tie is a top-2 margin below 0.01. The pure-Num
 On the 2B model the two divergences are steps 17 and 19, where the reference top-2 margins are 0.123 and 0.081. The per-logit error is ~0.1 (first-step logits have identical top-5, maximum absolute difference 0.237 over 130,560 logits), so this is precision drift across 42 layers at genuinely close calls, not a logic error. Kernel-level error is much smaller: per-tensor GEMV against an exact fp32 dequant matmul is ~0.02 max.
 
 The claim is **per-step greedy parity**, not bit-exact logits. The batched verifier is stronger: it is bit-exact against B separate single-token forwards, which is why speculative decoding reproduces the target's greedy stream exactly.
+
+![Per-step greedy parity scorecard against libllama](assets/08_parity.png)
+
+*Figure 8. Per-step greedy parity against libllama. Each reference token is fed back into the engine and the next-token argmax is compared. The two 2B divergences are genuine low-margin near-ties, not a logic error; the batched verifier is bit-exact against B single-token forwards.*
 
 ## 9. Scope
 
