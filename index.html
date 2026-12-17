@@ -145,7 +145,7 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
 
   <div class="section-head" id="posts">
     <h2>All posts</h2>
-    <span class="count">7 posts</span>
+    <span class="count">8 posts</span>
   </div>
 
   <a class="featured" href="torchless/">
@@ -161,6 +161,16 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
   </a>
 
   <div class="grid">
+    <a class="post-card" href="mosaic/">
+      <div class="post-media">
+        <img src="assets/thumbs/mosaic.svg?v=1" alt="MOSAIC KV memory tiers diagram showing RAM, compressed, SSD, and recompute blocks" loading="lazy" decoding="async">
+      </div>
+      <div class="card-label">CPU inference <span class="dot"></span> <span class="muted">Systems report</span></div>
+      <h3>MOSAIC: lossless KV memory tiers for CPU LLM inference</h3>
+      <p>A patched-llama.cpp KV block manager that moves cold blocks across RAM, zlib, SSD, and recompute by measured restore cost &mdash; with token-exact checks and negative results kept.</p>
+      <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
+    </a>
+
     <a class="post-card" href="ternary-bitnet/">
       <div class="post-media">
         <img src="assets/thumbs/ternary.svg?v=3" alt="BitNet b1.58 roofline chart showing effective bandwidth near the DRAM ceiling" loading="lazy" decoding="async">

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="MOSAIC KV block tiers: RAM, compressed, SSD, dropped/recompute">
+  <defs>
+    <style>
+      .ink{fill:#191918;font-family:Helvetica Neue,Arial,DejaVu Sans,sans-serif}
+      .muted{fill:#5E5D59;font-family:Helvetica Neue,Arial,DejaVu Sans,sans-serif}
+      .faint{fill:#6F6C64;font-family:Helvetica Neue,Arial,DejaVu Sans,sans-serif}
+      .label{font-size:14px;letter-spacing:1.6px;font-weight:700;fill:#6F6C64;font-family:Helvetica Neue,Arial,DejaVu Sans,sans-serif}
+    </style>
+  </defs>
+  <rect width="1200" height="900" fill="#FAF9F6"/>
+  <rect x="44" y="44" width="1112" height="812" fill="none" stroke="#E6E4DD" stroke-width="1.5"/>
+  <text x="84" y="104" class="label">MOSAIC · LOSSLESS KV MEMORY TIERS</text>
+  <text x="84" y="160" class="ink" font-size="46" font-weight="700">Keep the hot KV in RAM.</text>
+  <text x="84" y="214" class="ink" font-size="46" font-weight="700">Move the cold KV, exactly.</text>
+  <text x="84" y="262" class="muted" font-size="22">Block-granular placement under a real RAM budget: RAM → zlib → SSD → recompute</text>
+
+  <!-- pipeline -->
+  <rect x="84" y="330" width="210" height="88" rx="14" fill="#F2EFE9" stroke="#6F6C64" stroke-width="1.5"/>
+  <text x="189" y="368" class="ink" font-size="24" font-weight="700" text-anchor="middle">Prompt</text>
+  <text x="189" y="394" class="muted" font-size="15" text-anchor="middle">decode / KV access</text>
+  <line x1="294" y1="374" x2="350" y2="374" stroke="#8A867E" stroke-width="1.8"/>
+  <polygon points="350,374 341,369 341,379" fill="#8A867E"/>
+
+  <rect x="350" y="300" width="330" height="148" rx="14" fill="#FFFDFC" stroke="#C85A32" stroke-width="2"/>
+  <text x="515" y="340" class="ink" font-size="26" font-weight="700" text-anchor="middle">MOSAIC controller</text>
+  <text x="515" y="370" class="muted" font-size="16" text-anchor="middle">measure pressure · estimate cost</text>
+  <text x="515" y="396" class="muted" font-size="16" text-anchor="middle">demote cheapest / restore exact</text>
+  <text x="515" y="430" class="faint" font-size="14" text-anchor="middle">restore cost per byte freed</text>
+
+  <line x1="680" y1="374" x2="740" y2="374" stroke="#8A867E" stroke-width="1.8"/>
+  <polygon points="740,374 731,369 731,379" fill="#8A867E"/>
+  <rect x="740" y="330" width="210" height="88" rx="14" fill="#F2EFE9" stroke="#6F6C64" stroke-width="1.5"/>
+  <text x="845" y="368" class="ink" font-size="24" font-weight="700" text-anchor="middle">Token-exact</text>
+  <text x="845" y="394" class="muted" font-size="15" text-anchor="middle">response</text>
+
+  <!-- tiers -->
+  <text x="84" y="520" class="label">STORAGE TIERS (LOSSLESS PATH)</text>
+  <!-- RAM -->
+  <rect x="84" y="550" width="250" height="210" rx="12" fill="#FFFFFF" stroke="#D5D1C8" stroke-width="1.4"/>
+  <rect x="84" y="550" width="250" height="44" rx="12" fill="#EAE6DD"/>
+  <rect x="84" y="582" width="250" height="12" fill="#EAE6DD"/>
+  <text x="104" y="579" class="ink" font-size="22" font-weight="700">RAM</text>
+  <text x="104" y="622" class="muted" font-size="15">hot working set</text>
+  <g fill="#C5C2B8" stroke="#AFAAA0" stroke-width="1">
+    <rect x="104" y="645" width="32" height="32" rx="4"/><rect x="142" y="645" width="32" height="32" rx="4"/><rect x="180" y="645" width="32" height="32" rx="4"/><rect x="218" y="645" width="32" height="32" rx="4"/><rect x="256" y="645" width="32" height="32" rx="4"/>
+    <rect x="104" y="683" width="32" height="32" rx="4"/><rect x="142" y="683" width="32" height="32" rx="4"/><rect x="180" y="683" width="32" height="32" rx="4"/><rect x="218" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="256" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/>
+  </g>
+  <text x="104" y="742" class="faint" font-size="13">fastest · bounded budget</text>
+
+  <!-- Compressed -->
+  <rect x="364" y="550" width="250" height="210" rx="12" fill="#FFFFFF" stroke="#D5D1C8" stroke-width="1.4"/>
+  <rect x="364" y="550" width="250" height="44" rx="12" fill="#F5E7E1"/>
+  <rect x="364" y="582" width="250" height="12" fill="#F5E7E1"/>
+  <text x="384" y="579" class="ink" font-size="22" font-weight="700">Compressed</text>
+  <text x="384" y="622" class="muted" font-size="15">zlib lossless</text>
+  <g fill="#D97A5A" stroke="#C85A32" stroke-width="1">
+    <rect x="384" y="645" width="32" height="32" rx="4"/><rect x="422" y="645" width="32" height="32" rx="4"/><rect x="460" y="645" width="32" height="32" rx="4"/><rect x="498" y="645" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="536" y="645" width="32" height="32" rx="4" fill="#EFEBE2"/>
+    <rect x="384" y="683" width="32" height="32" rx="4"/><rect x="422" y="683" width="32" height="32" rx="4"/><rect x="460" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="498" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="536" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/>
+  </g>
+  <text x="384" y="742" class="faint" font-size="13">smaller · exact restore</text>
+
+  <!-- SSD -->
+  <rect x="644" y="550" width="250" height="210" rx="12" fill="#FFFFFF" stroke="#D5D1C8" stroke-width="1.4"/>
+  <rect x="644" y="550" width="250" height="44" rx="12" fill="#EAE6DD"/>
+  <rect x="644" y="582" width="250" height="12" fill="#EAE6DD"/>
+  <text x="664" y="579" class="ink" font-size="22" font-weight="700">SSD</text>
+  <text x="664" y="622" class="muted" font-size="15">crc32 + fsync</text>
+  <g fill="#9C988E" stroke="#7F7B72" stroke-width="1">
+    <rect x="664" y="645" width="32" height="32" rx="4"/><rect x="702" y="645" width="32" height="32" rx="4"/><rect x="740" y="645" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="778" y="645" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="816" y="645" width="32" height="32" rx="4" fill="#EFEBE2"/>
+    <rect x="664" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="702" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="740" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="778" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/><rect x="816" y="683" width="32" height="32" rx="4" fill="#EFEBE2"/>
+  </g>
+  <text x="664" y="742" class="faint" font-size="13">larger · validated on read</text>
+
+  <!-- Recompute -->
+  <rect x="924" y="550" width="192" height="210" rx="12" fill="#FFFFFF" stroke="#D5D1C8" stroke-width="1.4"/>
+  <rect x="924" y="550" width="192" height="44" rx="12" fill="#F2EFE9"/>
+  <rect x="924" y="582" width="192" height="12" fill="#F2EFE9"/>
+  <text x="944" y="579" class="ink" font-size="22" font-weight="700">Recompute</text>
+  <text x="944" y="622" class="muted" font-size="15">drop + replay prefix</text>
+  <text x="1020" y="690" class="ink" font-size="34" font-weight="700" text-anchor="middle">f(x)</text>
+  <text x="944" y="742" class="faint" font-size="13">valid only with tokens</text>
+
+  <!-- arrows between tiers -->
+  <line x1="334" y1="655" x2="364" y2="655" stroke="#C85A32" stroke-width="1.8"/>
+  <polygon points="364,655 355,650 355,660" fill="#C85A32"/>
+  <line x1="614" y1="655" x2="644" y2="655" stroke="#C85A32" stroke-width="1.8"/>
+  <polygon points="644,655 635,650 635,660" fill="#C85A32"/>
+  <line x1="894" y1="655" x2="924" y2="655" stroke="#C85A32" stroke-width="1.8"/>
+  <polygon points="924,655 915,650 915,660" fill="#C85A32"/>
+
+  <text x="84" y="830" class="muted" font-size="18">Lossless path by default. Lossy codecs exist in code but are opt-in and measured, never hidden.</text>
+</svg>

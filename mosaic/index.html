@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<title>MOSAIC &mdash; lossless KV memory tiers for CPU LLM inference</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141413'/%3E%3Crect x='7' y='9' width='7' height='7' rx='1.5' fill='%23B0532F'/%3E%3Crect x='18' y='9' width='7' height='7' rx='1.5' fill='%23B0532F' opacity='.55'/%3E%3Crect x='7' y='18' width='7' height='7' rx='1.5' fill='%23B0532F' opacity='.3'/%3E%3C/svg%3E">
+<meta name="description" content="MOSAIC is a CPU-first KV-cache memory manager for llama.cpp: block-granular lossless tiering (RAM, zlib, SSD, recompute), a measured cost model, and an honest server/runtime path with real results and negative outcomes.">
+<style>
+:root{
+  --paper:#FAF9F5; --ink:#141413; --ink-2:#3D3C38; --muted:#5E5D59; --faint:#726F68;
+  --rule:#E8E5DC; --rule-2:#D8D4C9; --clay:#B0532F; --clay-soft:#F2E4DC;
+  --panel:#FFFFFF; --code-bg:#1E1D1B; --code-bar:#181715; --code-ink:#EDEBE4; --code-dim:#9A968C;
+  --serif:"Tiempos Text","Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"kern" 1,"liga" 1;}
+::selection{background:var(--clay-soft);} a{color:inherit;text-decoration:none;overflow-wrap:anywhere;}
+a:focus-visible{outline:2px solid var(--clay);outline-offset:3px;}
+#progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:100;background:var(--clay);}
+.topbar{position:relative;z-index:50;padding:20px 0 8px;}
+.nav{max-width:1280px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;}
+.nav-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.nav-right{justify-content:flex-end;}
+.pill{display:inline-flex;align-items:center;gap:5px;font:500 12.5px/1 var(--sans);color:var(--ink);background:rgba(255,255,255,.45);border:1px solid var(--rule-2);border-radius:999px;padding:9px 15px;transition:background .15s,border-color .15s;}
+.pill:hover{background:#fff;border-color:var(--ink);}
+.wordmark{font:600 18px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);white-space:nowrap;}
+.shell{max-width:1280px;margin:0 auto;padding:22px 40px 0;display:grid;grid-template-columns:190px minmax(0,632px) 190px;gap:clamp(40px,5vw,80px);justify-content:center;align-items:start;}
+.main{min-width:0;max-width:632px;padding-bottom:0;}.rail-in{position:sticky;top:32px;}
+.hero{text-align:center;padding:40px 0 0;}
+.kicker{font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--clay);}
+h1{font:600 clamp(36px,4vw,48px)/1.07 var(--serif);letter-spacing:-.022em;margin:20px auto 18px;max-width:16em;color:var(--ink);text-wrap:balance;}
+.dek{font:400 19px/1.55 var(--serif);color:var(--muted);max-width:35em;margin:0 auto 22px;text-wrap:balance;}
+.byline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;font:400 12.5px/1.6 var(--sans);color:var(--muted);}
+.byline-author{color:var(--ink);font-weight:500;}.byline time{font:400 11.5px/1.6 var(--mono);letter-spacing:.02em;}
+.byline a:hover{color:var(--clay);} .byline .sep{width:3px;height:3px;border-radius:50%;background:var(--rule-2);}
+.hero-cta{margin:26px 0 0;}
+.btn{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--sans);color:var(--ink);background:#fff;border:1px solid var(--rule-2);border-radius:999px;padding:11px 20px;transition:border-color .15s,background .15s;}
+.btn:hover{border-color:var(--ink);}
+.rule{border:0;border-top:1px solid var(--rule);margin:34px 0 0;}
+.abstract{padding:28px 0 0;}.abstract .lbl{display:block;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--clay);margin-bottom:14px;}
+.abstract p{margin:0;font:400 17px/1.78 var(--serif);color:var(--ink-2);}
+.toc-mobile{display:none;margin-top:28px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;}
+.toc-mobile summary{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);cursor:pointer;list-style:none;}
+.toc-mobile ol{margin:14px 0 0;padding-left:20px;}
+.toc-mobile li{margin:8px 0;font:400 14px/1.5 var(--sans);color:var(--ink-2);}
+.rail-label{font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:16px;}
+.toc{list-style:none;margin:0;padding:0;}
+.toc li a{display:flex;gap:10px;padding:7px 0;font:400 12.5px/1.55 var(--sans);color:#6A6863;transition:color .15s;}
+.toc li a:hover,.toc li a.active{color:var(--ink);}
+.toc .n{font:500 10px/1.8 var(--mono);color:#A8A49C;min-width:18px;}
+.toc li a.active .n{color:var(--clay);}
+h2{font:600 30px/1.18 var(--serif);letter-spacing:-.015em;margin:48px 0 16px;color:var(--ink);scroll-margin-top:28px;}
+.sec-num{display:block;font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--clay);margin-bottom:10px;}
+.sec-title{display:block;}
+h3{font:600 20px/1.3 var(--serif);margin:30px 0 10px;color:var(--ink);}
+p{margin:0 0 18px;} p:last-child{margin-bottom:0;}
+.main ul,.main ol{margin:0 0 18px;padding-left:1.3em;}
+.main li{margin:8px 0;padding-left:4px;} .main li::marker{color:var(--clay);}
+strong{font-weight:600;} em{font-style:italic;}
+code{font:400 .88em/1 var(--mono);background:#EFEBE4;padding:2px 5px;border-radius:3px;color:var(--ink);word-break:break-word;}
+a.ext{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--rule-2);}
+a.ext:hover{color:var(--clay);text-decoration-color:var(--clay);}
+figure{margin:28px 0 8px;} .plate{background:#F6F3EE;border:1px solid #ECE8E0;padding:18px;}
+.plate img{display:block;width:100%;height:auto;}
+figcaption{margin-top:12px;font:400 13px/1.7 var(--sans);color:var(--muted);max-width:58em;}
+.fig-n{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--clay);margin-right:10px;}
+.tbl-wrap{margin:22px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font:400 14px/1.55 var(--sans);min-width:420px;}
+thead th{font:500 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--ink);}
+tbody td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);vertical-align:top;}
+tbody tr:last-child td{border-bottom:1px solid var(--rule-2);}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
+.codepane{margin:22px 0;background:var(--code-bg);color:var(--code-ink);border-radius:6px;overflow:hidden;border:1px solid #2A2927;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;background:var(--code-bar);border-bottom:1px solid #33312D;font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:#A8A39A;}
+.codebar .lang{color:#D7D2C8;text-transform:uppercase;} .codebar .meta{color:#8C8880;}
+pre{margin:0;padding:18px 18px 20px;overflow-x:auto;-webkit-overflow-scrolling:touch;font:400 13px/1.72 var(--mono);color:#E6E2D9;}
+pre code{background:transparent;padding:0;color:inherit;font:inherit;}
+.callout{margin:24px 0;padding:18px 20px;background:#F6F3EE;border:1px solid #EAE6DD;border-left:3px solid var(--clay);}
+.callout p{font:400 15px/1.75 var(--sans);color:var(--ink-2);margin:0;}
+.refs{margin-top:10px;padding-left:1.4em;font:400 14px/1.75 var(--sans);color:var(--ink-2);}
+.refs li{margin:10px 0;padding-left:6px;}
+.refs a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--rule-2);}
+.footer{margin-top:56px;border-top:1px solid var(--rule-2);padding:24px 0 72px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font:400 11.5px/1.7 var(--mono);color:var(--muted);}
+.footer a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--rule-2);}
+.footer a:hover{color:var(--clay);text-decoration-color:var(--clay);}
+.footer-right{display:flex;gap:18px;flex-wrap:wrap;}
+@media (max-width:1180px){.shell{grid-template-columns:minmax(0,1fr);max-width:760px;}.rail-left,.rail-right{display:none;}.toc-mobile{display:block;}}
+@media (max-width:720px){
+  .nav{padding:0 20px;gap:10px;grid-template-columns:auto 1fr auto;}
+  .nav-group:first-child{display:none;} .nav-right{grid-column:3;justify-self:end;}
+  .wordmark{font-size:16px;} .pill{padding:7px 12px;font-size:12px;}
+  .shell{padding:16px 20px 0;} .hero{padding-top:24px;}
+  h1{font-size:clamp(34px,9vw,44px);} .dek{font-size:17px;}
+  h2{font-size:27px;margin-top:40px;} .plate{padding:10px;} .footer{padding-bottom:48px;}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<header class="topbar">
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-group"><a class="pill" href="../">Overview</a></div>
+    <a class="wordmark" href="../" aria-label="LLM Inference Blog">LLM Inference</a>
+    <div class="nav-group nav-right">
+      <a class="pill" href="https://github.com/YuvrajSinghBhadoria2/mosaic">GitHub <span aria-hidden="true">&#8599;</span></a>
+    </div>
+  </nav>
+</header>
+
+<div class="shell">
+  <aside class="rail rail-left" aria-label="Contents">
+    <div class="rail-in">
+      <div class="rail-label">Contents</div>
+      <ol class="toc" id="toc">
+        <li><a href="#s1"><span class="n">01</span>The memory problem</a></li>
+        <li><a href="#s2"><span class="n">02</span>Blocks and tiers</a></li>
+        <li><a href="#s3"><span class="n">03</span>The cost model</a></li>
+        <li><a href="#s4"><span class="n">04</span>The real request path</a></li>
+        <li><a href="#s5"><span class="n">05</span>Reuse, prediction, PSI</a></li>
+        <li><a href="#s6"><span class="n">06</span>Measured results</a></li>
+        <li><a href="#s7"><span class="n">07</span>Correctness guards</a></li>
+        <li><a href="#s8"><span class="n">08</span>Scope and limits</a></li>
+        <li><a href="#s9"><span class="n">09</span>Reproducing it</a></li>
+        <li><a href="#refs"><span class="n">&sect;</span>References</a></li>
+      </ol>
+    </div>
+  </aside>
+
+  <main class="main" id="article">
+    <header class="hero">
+      <div class="kicker">Systems report</div>
+      <h1>MOSAIC: lossless KV memory tiers for CPU LLM inference</h1>
+      <p class="dek">A CPU-first KV-cache manager for patched llama.cpp: block-granular placement across RAM, zlib, SSD, and recompute, driven by measured restore cost &mdash; with real results and the negative ones kept.</p>
+      <div class="byline">
+        <span class="byline-author">Yuvraj Singh Bhadoria</span>
+        <span class="sep" aria-hidden="true"></span>
+        <time datetime="2026-05">May 2026</time>
+        <span class="sep" aria-hidden="true"></span>
+        <a class="ext" href="https://github.com/YuvrajSinghBhadoria2/mosaic">github.com/YuvrajSinghBhadoria2/mosaic</a>
+      </div>
+      <div class="hero-cta"><a class="btn" href="https://github.com/YuvrajSinghBhadoria2/mosaic">Read the code <span aria-hidden="true">&nearr;</span></a></div>
+    </header>
+
+    <hr class="rule">
+
+    <section class="abstract" aria-label="Abstract">
+      <span class="lbl">Abstract</span>
+      <p>MOSAIC is a small C++/Python system that manages KV-cache blocks for CPU LLM inference under a real RAM budget. It treats one layer&rsquo;s K and V for a contiguous token range as a block, then decides where that block lives: raw in RAM, lossless zlib in RAM, lossless on SSD (CRC32 + fsync), or dropped and recomputed by replaying the retained prefix tokens through the real model. The default correctness path is lossless: RAW/ZLIB are bit-exact, SSD reads are validated, and restores fail loudly instead of fabricating data. A cost model keeps EMA rates (seconds/byte, seconds/token) from measured operations and the controller demotes the cheapest block to restore per byte freed. On top of patched <code>libllama</code> (<code>llama_kv_copy_out/in</code>), a custom HTTP server runs one backend context per session so concurrent sessions decode in parallel. The project is evidence-backed: 213/213 tests, fuzz, ASan/UBSan, and a 160/160 token-exact soak pass; a preregistered predictive-vs-reactive confirmatory run (C2) kept 2016/2016 outputs token-exact but <strong>failed</strong> its win criterion, and Linux PSI/SLO scheduling are recorded as partial. No 2.0 completion claim is made.</p>
+    </section>
+
+    <details class="toc-mobile">
+      <summary>Contents</summary>
+      <ol>
+        <li><a href="#s1">The memory problem</a></li>
+        <li><a href="#s2">Blocks and tiers</a></li>
+        <li><a href="#s3">The cost model</a></li>
+        <li><a href="#s4">The real request path</a></li>
+        <li><a href="#s5">Reuse, prediction, PSI</a></li>
+        <li><a href="#s6">Measured results</a></li>
+        <li><a href="#s7">Correctness guards</a></li>
+        <li><a href="#s8">Scope and limits</a></li>
+        <li><a href="#s9">Reproducing it</a></li>
+        <li><a href="#refs">References</a></li>
+      </ol>
+    </details>
+
+    <article>
+      <h2 id="s1"><span class="sec-num">01</span><span class="sec-title">The memory problem</span></h2>
+      <p>On a CPU laptop, the KV cache is the state that makes autoregressive decode cheap. For every generated token, attention reads the stored K and V for the prefix. The catch is size: KV grows with sequence length, layers, and heads. On a machine with 16&nbsp;GB of RAM, a long context or a handful of concurrent sessions can push the process into OS memory pressure long before the model weights are the problem.</p>
+      <p>The usual responses are blunt: shrink the context, lower concurrency, quantize everything, or accept eviction. MOSAIC takes a narrower position. Keep the hot KV blocks resident in RAM. When the byte budget is exceeded, move cold blocks to a cheaper tier, and restore exact bytes when the block is needed again. The default path is <strong>lossless</strong>. A lossy codec exists in the codebase (FP16/INT8) but is opt-in and marked as lossy; it is not the transparent default.</p>
+
+      <figure>
+        <div class="plate"><img src="assets/arch_system.svg" alt="MOSAIC system architecture: runtime path, block manager tiers, cost model, and evidence outputs"></div>
+        <figcaption><span class="fig-n">Fig 01</span><span>System view. The runtime path captures KV from patched llama.cpp, the block manager places blocks across RAM/zlib/SSD/drop, and the cost model ranks demotions by predicted restore cost per byte freed. Diagram generated from source inspection (no benchmark data plotted).</span></figcaption>
+      </figure>
+
+      <h2 id="s2"><span class="sec-num">02</span><span class="sec-title">Blocks and tiers</span></h2>
+      <p>The managed unit is explicit in <code>include/mosaic/types.hpp</code>: a block is one layer&rsquo;s K and V for a contiguous token range of one sequence.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">C++</span><span class="meta">include/mosaic/types.hpp</span></div>
+<pre><code>struct BlockId {
+    uint64_t seq = 0;
+    int      layer = 0;
+    int      block_idx = 0;
+};
+
+enum class Tier  : int { RAM = 0, COMPRESSED_RAM = 1, SSD = 2, DROPPED = 3 };
+enum class Codec : int { RAW = 0, ZLIB = 1, FP16 = 2, INT8 = 3 };
+
+inline bool codec_is_lossless(Codec c) { return c == Codec::RAW || c == Codec::ZLIB; }</code></pre>
+      </div>
+
+      <p>Each block carries metadata: token range, tier, codec, RAM/SSD byte accounting, access tick, refcount, and a sealed flag (written once). The manager (<code>src/block_manager.cpp</code>) keeps a coarse mutex around state. That is a deliberate v1 choice: correctness over parallelism. Decode itself runs on a per-session backend context.</p>
+
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Tier</th><th>What is stored</th><th>Restore path</th><th>Correctness</th></tr></thead>
+        <tbody>
+          <tr><td><strong>RAM</strong></td><td>Raw K/V floats (<code>2 * token_count * kv_dim</code>)</td><td>memcpy</td><td class="num">bit-exact</td></tr>
+          <tr><td><strong>COMPRESSED_RAM</strong></td><td>Encoded blob in memory (default ZLIB)</td><td>decode blob</td><td class="num">bit-exact for ZLIB</td></tr>
+          <tr><td><strong>SSD</strong></td><td>Encoded payload in a file (<code>blk_&lt;seq&gt;_&lt;layer&gt;_&lt;idx&gt;.bin</code>)</td><td>read + CRC/header validation + decode</td><td class="num">bit-exact for ZLIB/RAW</td></tr>
+          <tr><td><strong>DROPPED</strong></td><td>No KV bytes, only retained token ids</td><td>replay prefix through recompute callback</td><td class="num">exact if replay is deterministic</td></tr>
+        </tbody>
+      </table></div>
+
+      <p>The DROPPED tier is only valid when the sequence token ids are retained. <code>materialize_locked</code> does not invent data: if tokens or the recompute callback are missing, it fails. Promotion and demotion also keep accounting honest &mdash; <code>ram_used_</code> is updated incrementally and <code>ssd_bytes</code> is set at write time (an earlier dead self-assign after zeroing was removed, noted as AUD-07 in code).</p>
+
+      <figure>
+        <div class="plate"><img src="assets/arch_lifecycle.svg" alt="Block lifecycle: RAM to compressed, SSD, dropped, and restore paths"></div>
+        <figcaption><span class="fig-n">Fig 02</span><span>Block lifecycle. A block starts in RAM, may be demoted to compressed RAM or SSD, or dropped for recompute when token ids are available. Every restore path returns exact bytes or fails.</span></figcaption>
+      </figure>
+
+      <h2 id="s3"><span class="sec-num">03</span><span class="sec-title">The cost model</span></h2>
+      <p>Placement is not a fixed rule like &ldquo;always spill to SSD.&rdquo; MOSAIC keeps an online cost model (<code>src/cost_model.cpp</code>) with EMA rates. Every rate is in seconds: seconds per byte for SSD read/write, compress/decompress, memcpy; seconds per token for recompute. Uncalibrated actions start from conservative priors and are marked as uncalibrated.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">C++</span><span class="meta">src/cost_model.cpp &mdash; EMA observation</span></div>
+<pre><code>static double ema_observe(double cur, uint64_t bytes, double seconds, bool&amp; calibrated) {
+    if (bytes == 0 || seconds &lt;= 0) return cur;
+    double rate = seconds / (double)bytes;
+    if (!calibrated) { calibrated = true; return rate; }
+    return cur * (1 - kAlpha) + rate * kAlpha;   // kAlpha = 0.2
+}</code></pre>
+      </div>
+
+      <p>The controller&rsquo;s enforcement pass is intentionally simple. It samples OS pressure for logging, builds candidate actions for RAM-resident blocks, scores them by <em>predicted restore cost / bytes freed</em>, sorts once, then demotes in that order until the budget is satisfied. A v2 fix replaced the old rescan+resort-after-every-demotion path (O(n&sup2;) with allocations) with a single-pass ranking.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">C++</span><span class="meta">src/cost_model.cpp &mdash; demotion score</span></div>
+<pre><code>// Candidate actions with predicted RESTORE cost (not demote cost):
+//   SSD raw        -&gt; predict_ssd_write + predict_ssd_read
+//   compress zlib  -&gt; predict_decompress
+//   drop+recompute -&gt; predict_recompute(prefix tokens), only if tokens retained
+//   fp16/int8      -&gt; only when allow_lossy_ is enabled
+
+double score = o.restore / (double)o.freed;   // seconds per byte freed
+if (!o.lossy) score *= 0.999;                 // slight lossless tie preference</code></pre>
+      </div>
+
+      <p>This is the key policy choice: MOSAIC does not optimize for &ldquo;smallest bytes now&rdquo; alone. It tries to free RAM cheaply <em>and</em> avoid making the next restore expensive. The decision log records the chosen action, predicted cost, bytes freed, and alternatives (<code>alt_ram_s</code>, <code>alt_ssd_s</code>, <code>alt_decomp_s</code>, <code>alt_recompute_s</code>).</p>
+
+      <figure>
+        <div class="plate"><img src="assets/arch_controller.svg" alt="Controller ranking: candidates scored by restore cost per byte freed"></div>
+        <figcaption><span class="fig-n">Fig 03</span><span>Controller view. OS pressure is sampled for telemetry; the hard constraint is MOSAIC&rsquo;s own byte budget. Candidates are ranked once by restore cost per byte freed, then demoted until RAM is back under budget.</span></figcaption>
+      </figure>
+
+      <h2 id="s4"><span class="sec-num">04</span><span class="sec-title">The real request path</span></h2>
+      <p>The benchmark/serving path is intentionally labeled <strong>Option B</strong>: a custom HTTP front-end over patched <code>libllama</code>, not the upstream <code>llama-server</code> binary. The Python server (<code>python/mosaic_server.py</code>) owns admission, session routing, and MOSAIC policy; llama.cpp owns the model execution.</p>
+      <p>The integration point is a minimal upstream patch that exposes KV copy-out/copy-in through the public API (<code>llama_kv_copy_out/in</code>, with default-unsupported virtuals overridden in <code>llama_kv_cache</code>). The verified scope is narrow and stated in code: single sequence (<code>n_seq_max=1</code>), F32 KV cache, flash-attention disabled, unified KV cache. Raw KV is post-RoPE and copy out/in is byte-exact.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">Python</span><span class="meta">python/mosaic_server.py &mdash; managed request (simplified)</span></div>
+<pre><code># 1) prefill + generate a small prefix
+logits = _prime(be, ids)                  # batched prefill (GIL released in llama_decode)
+toks, next_logits = _greedy(be, gen1, logits)
+
+# 2) snapshot real KV blocks from llama.cpp into libmosaic
+for l in range(n_layers):
+    for b in range(nblocks):
+        Kb, Vb = be.get_kv_block(l, b)    # llama_kv_copy_out
+        mosaic_put_block(..., Kb, Vb, TPB)
+
+# 3) enforce budget (adaptive) / move blocks (static SSD)
+demoted = mosaic_enforce_budget(h)
+
+# 4) evict real pages from llama cache (munmap reclaim; zeroing fallback)
+if tier != RAM:
+    rb = be.reclaim_block(l, b)
+    if rb &lt; 0: be.set_kv_block(l, b, Z, Z)
+
+# 5) restore exact bytes and continue generation
+mosaic_get_block(...) -&gt; be.set_kv_block(...)  # llama_kv_copy_in
+rest = greedy(gen2)</code></pre>
+      </div>
+
+      <p>Concurrency is also stated honestly. Each session owns one backend instance (one <code>llama_context</code>, <code>n_seq_max=1</code>) checked out from a pool. Requests on different sessions decode in parallel on separate threads/contexts because ctypes releases the GIL during <code>llama_decode</code>. One backend is never shared between concurrent requests. This gives real multi-session CPU concurrency for the custom server, without claiming upstream llama-server behavior.</p>
+
+      <figure>
+        <div class="plate"><img src="assets/arch_request_flow.svg" alt="Real request flow: server, scheduler, patched llama.cpp, MOSAIC block manager, tiers, restore"></div>
+        <figcaption><span class="fig-n">Fig 04</span><span>Actual request flow. <code>mosaic_server.py</code> admits and routes a request, patched llama.cpp runs decode, MOSAIC snapshots KV blocks, demotes under budget, evicts/reclaims cache pages, restores exact bytes, then generation continues.</span></figcaption>
+      </figure>
+
+      <h2 id="s5"><span class="sec-num">05</span><span class="sec-title">Reuse, prediction, and PSI</span></h2>
+      <p>MOSAIC v1 is the memory-tiering core. The v2 work tried to make the server smarter about <em>when</em> to tighten budget: sticky KV reuse, a predictor, Linux PSI coupling, and SLO-aware admission. These are implemented, but the evidence is mixed and is reported that way.</p>
+
+      <h3>Sticky reuse</h3>
+      <p>For a pinned sticky session, the server can keep a backend and KV metadata (<code>handle</code>, <code>ids</code>, <code>boundary</code>, <code>snap_boundary</code>). On the next turn it computes prompt prefix overlap, truncates stale KV cells after the aligned boundary, primes only the suffix tokens, then re-snapshots blocks. The code deliberately re-snapshots all blocks in range because llama can rewrite some prefix V rows during continuation prefill; restoring stale stored prefix values would diverge. A fresh MOSAIC handle is created per turn because <code>put_block</code> is sealed (immutable once written).</p>
+
+      <h3>Predictor v2 (pilot, frozen)</h3>
+      <p>The predictor is causal: it uses only completed-request information. It keeps a per-session reuse EMA, phase-length history for pressure steps, and a class weight (interactive 1.0, batch 0.75). The frozen candidate computes a glide from the reactive budget toward a forecast budget, applies the class weight, then adds a small reuse boost (+0.15 when <code>p_reuse &gt;= 0.3</code>), clamped to <code>[0.05, 1.0]</code>. Inputs are hashed into the predictor log.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">Python</span><span class="meta">python/mosaic_server.py &mdash; predictor adjustment (core)</span></div>
+<pre><code>p_reuse = self.reuse_forecast(sid)
+fc, triggered, prog = self._forecast_next_budget(base_frac)
+adj = base_frac + (fc - base_frac) * prog if triggered else base_frac
+w_class = 0.75 if slo_class == "batch" else 1.0
+adj *= w_class
+if p_reuse &gt;= 0.3:
+    adj = min(1.0, adj + 0.15)
+adj = max(0.05, min(1.0, adj))</code></pre>
+      </div>
+
+      <p>This was the right thing to test and the wrong thing to claim as a win. The preregistered confirmatory run (C2) did <strong>not</strong> pass.</p>
+
+      <h3>PSI and SLO</h3>
+      <p>Linux PSI is read from <code>/proc/pressure/*</code> (available=false off Linux). When enabled, the effective budget can couple to PSI: <code>psi_level = clamp01(max(full60/5, some60/20))</code> and <code>frac = max(0.2, min(1.0, 1.0 - 0.8 * max(manual_level, psi_level)))</code>. The server also has a minimal SLO admission path: interactive requests may jump ahead of queued batch requests (head-of-queue reordering, not preemption of in-flight work). Both are real code paths; both remain partial in evidence (see below).</p>
+
+      <h2 id="s6"><span class="sec-num">06</span><span class="sec-title">Measured results (and negative ones)</span></h2>
+      <p>The numbers below are from recorded artifacts in the repository. I am not collapsing them into one &ldquo;MOSAIC 2.0 is done&rdquo; claim because the evidence does not support it.</p>
+
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Check</th><th>Result</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Unit/integration tests</td><td class="num"><strong>213/213 PASS</strong></td><td>Core manager/controller/C API paths</td></tr>
+          <tr><td>Fuzz smoke</td><td class="num"><strong>no crash</strong></td><td>Randomized ops did not crash</td></tr>
+          <tr><td>ASan + UBSan</td><td class="num"><strong>213/213 PASS</strong> + fuzz no crash</td><td>No sanitizer-found corruption in tested runs</td></tr>
+          <tr><td>Soak rerun</td><td class="num"><strong>160/160</strong> exact, 0 errors, 0 mismatches</td><td>166.3s, RSS growth 10.3&nbsp;MB (recorded artifact)</td></tr>
+          <tr><td>C2 predictive vs reactive (frozen, preregistered)</td><td class="num"><strong>FAIL</strong></td><td>2016/2016 token-exact (G1 PASS), but p95I ratio median 0.916, 95% CI [0.691, 1.160] (needs &le;0.90 and CI upper &lt; 1.0); G5 SSD 1.481 FAIL</td></tr>
+          <tr><td>C3 Linux PSI e2e</td><td class="num"><strong>Partial</strong></td><td>PSI visible/available in Linux guest and wired; no convincing automatic avg60-driven budget/placement transition captured</td></tr>
+          <tr><td>C4 SLO scheduling</td><td class="num"><strong>Partial / no benefit shown</strong></td><td>4 sessions, 2I/2B, pool=2, 5 rounds: 0 SLO violations in both arms, no &ge;10% interactive p95 improvement</td></tr>
+        </tbody>
+      </table></div>
+
+      <figure>
+        <div class="plate"><img src="assets/fig03_controller_behaviour.png" alt="Controller behaviour plot from MOSAIC experiments"></div>
+        <figcaption><span class="fig-n">Fig 05</span><span>Controller behavior from recorded experiments (premium figure). Useful for understanding how the manager reacts under pressure; not a claim that the preregistered C2 predictive win passed.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="plate"><img src="assets/fig10_pareto.png" alt="Pareto plot from MOSAIC experiments"></div>
+        <figcaption><span class="fig-n">Fig 06</span><span>Quality/performance tradeoff view (premium figure). The SSD/recompute/compress choices are real tradeoffs; the right point depends on budget, latency target, and whether lossy codecs are allowed.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="plate"><img src="assets/fig02_h_workload_shift.png" alt="Workload shift plot"></div>
+        <figcaption><span class="fig-n">Fig 07</span><span>Workload-shift behavior (premium figure). The server/controller was evaluated under changing pressure phases; C2 shows that a plausible predictor is not automatically a winning predictor.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="plate"><img src="assets/fig05_recompute_vs_ssd.png" alt="Recompute vs SSD plot"></div>
+        <figcaption><span class="fig-n">Fig 08</span><span>Recompute vs SSD tradeoff (premium figure). This is the kind of negative/nuanced result the cost model is meant to expose: recompute is not free, and SSD is not free either.</span></figcaption>
+      </figure>
+
+      <div class="callout">
+        <p><strong>The honest bottom line.</strong> MOSAIC&rsquo;s lossless block/tier manager, real llama.cpp KV copy path, server concurrency model, and correctness guards are implemented and tested. The MOSAIC 2.0 &ldquo;predictive beats reactive&rdquo; claim is <em>not</em> supported by the frozen C2 confirmatory run. The 2.0 finish line (8 criteria) is not complete; the core is a research-release candidate with explicit caveats.</p>
+      </div>
+
+      <h2 id="s7"><span class="sec-num">07</span><span class="sec-title">Correctness guards</span></h2>
+      <p>The code is defensive around the one thing that matters: do not silently return wrong KV.</p>
+      <ul>
+        <li><strong>Lossless default.</strong> <code>codec_is_lossless</code> is true only for RAW/ZLIB. Lossy codecs are opt-in (<code>allow_lossy</code>), logged/marked, and never hidden.</li>
+        <li><strong>Atomic SSD writes.</strong> Payloads are written to <code>.tmp</code>, fsynced (when enabled), renamed atomically, then the directory is fsynced. Interrupted temp files are cleaned on startup.</li>
+        <li><strong>Validated reads.</strong> SSD reads check magic, codec, kv_dim, token range, payload size, file size, and CRC32 over the payload. ZLIB payloads are decode-validated before recovery adoption.</li>
+        <li><strong>No fabricated recompute.</strong> DROPPED blocks require retained sequence tokens and a recompute callback; missing inputs return failure.</li>
+        <li><strong>Capacity-checked API.</strong> <code>mosaic_get_block_cap</code> checks output capacity under the same lock as materialization (TOCTOU fix).</li>
+        <li><strong>Measured, not invented.</strong> Cost-model hooks take real seconds/bytes/tokens; the server labels eviction as <code>reclaim</code> or <code>zeroing</code> fallback.</li>
+      </ul>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">C++</span><span class="meta">src/block_manager.cpp &mdash; SSD integrity checks (excerpt)</span></div>
+<pre><code>if (std::memcmp(h.magic, "MOSAIC1", 8) != 0) ok = false;
+if (h.codec &lt; 0 || h.codec &gt; 3) ok = false;
+if (h.kv_dim != (int32_t)cfg_.kv_dim) ok = false;
+if (payload + sizeof(h) &gt; file_size) ok = false;
+// ... read payload ...
+if (crc32_of(out.data(), out.size()) != h.crc) ok = false; // corruption</code></pre>
+      </div>
+
+      <h2 id="s8"><span class="sec-num">08</span><span class="sec-title">Scope and limits</span></h2>
+      <ul>
+        <li><strong>Not a completed MOSAIC 2.0.</strong> The frozen 2.0 finish line has 8 criteria; only a subset is evidenced as passing/partial. C2 predictive win is a recorded FAIL. Do not read this as a completed predictive-serving claim.</li>
+        <li><strong>Patched llama.cpp scope is narrow.</strong> Verified for single sequence (<code>n_seq_max=1</code>), F32 KV, flash-attention disabled, unified <code>llama_kv_cache</code>. Other memory types are unsupported by the copy path and must fall back honestly.</li>
+        <li><strong>Custom server, not upstream llama-server.</strong> Option B gives control and instrumentation. It is not the same thing as proving upstream server integration.</li>
+        <li><strong>Concurrency model is specific.</strong> Parallelism comes from one backend context per session. A backend is never shared by concurrent requests.</li>
+        <li><strong>PSI coupling is Linux-specific.</strong> PSI is unavailable off Linux; macOS pressure uses a heuristic. The hard constraint is the manager&rsquo;s own byte budget.</li>
+        <li><strong>Lossy codecs are experimental/opt-in.</strong> FP16/INT8 code exists, but lossless is the default and lossy results must be reported as lossy.</li>
+        <li><strong>Hardware evidence is limited.</strong> The main development target was a 16&nbsp;GB laptop; C3 pressure demonstration was constrained by that environment and the 60s PSI avg60 window.</li>
+      </ul>
+
+      <h2 id="s9"><span class="sec-num">09</span><span class="sec-title">Reproducing it</span></h2>
+      <p>The repository contains the C++ library, tests, Python server/driver, benchmark scripts, and recorded result artifacts. The core local reproduction path is:</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">bash</span><span class="meta">local repro (core)</span></div>
+<pre><code># build + tests (from repo root)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+./build/mosaic_tests          # 213/213 expected
+./build/fuzz_smoke            # no-crash smoke
+
+# core reproduction script
+./scripts/reproduce_core.sh
+
+# Option B server (needs patched libllama + model)
+export MOSAIC_LLAMA_LIB=/path/to/libllama.dylib
+python3 python/mosaic_server.py --model models/smollm2-135m-q8_0.gguf --port 18080 --pool 2
+
+# send a request
+curl -s localhost:18080/completion \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"Hello","arm":"adaptive","max_tokens":24}'</code></pre>
+      </div>
+
+      <p>For the full MOSAIC2 evidence set, see <code>research/MOSAIC2_FINAL_RESULTS.md</code>, <code>research/MOSAIC2_REPRODUCIBILITY.md</code>, and the JSON artifacts under <code>benchmarks/results/</code>. The paper source/preprint package is under <code>research/paper_rebuild/</code>.</p>
+
+      <h2 id="refs"><span class="sec-num">&sect;</span><span class="sec-title">References</span></h2>
+      <ol class="refs">
+        <li>MOSAIC code and artifacts. <a href="https://github.com/YuvrajSinghBhadoria2/mosaic">github.com/YuvrajSinghBhadoria2/mosaic</a>.</li>
+        <li>MOSAIC final results (C1&ndash;C8, honest verdicts). <a href="https://github.com/YuvrajSinghBhadoria2/mosaic/blob/main/research/MOSAIC2_FINAL_RESULTS.md">research/MOSAIC2_FINAL_RESULTS.md</a>.</li>
+        <li>MOSAIC reproducibility. <a href="https://github.com/YuvrajSinghBhadoria2/mosaic/blob/main/research/MOSAIC2_REPRODUCIBILITY.md">research/MOSAIC2_REPRODUCIBILITY.md</a>.</li>
+        <li>llama.cpp. <a href="https://github.com/ggml-org/llama.cpp">github.com/ggml-org/llama.cpp</a>.</li>
+        <li>vLLM / PagedAttention (context: paged KV management for serving). <a href="https://arxiv.org/abs/2309.06180">arXiv:2309.06180</a>.</li>
+        <li>Linux PSI (Pressure Stall Information). <a href="https://docs.kernel.org/accounting/psi.html">docs.kernel.org/accounting/psi.html</a>.</li>
+      </ol>
+    </article>
+
+    <footer class="footer">
+      <div>&copy; 2026 Yuvraj Singh Bhadoria &middot; <a href="https://github.com/YuvrajSinghBhadoria2/mosaic">Code</a></div>
+      <div class="footer-right">
+        <a href="../">All posts</a>
+        <a href="https://github.com/YuvrajSinghBhadoria2">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <aside class="rail rail-right" aria-label="Meta">
+    <div class="rail-in">
+      <div class="rail-label">At a glance</div>
+      <div style="font:400 12.5px/1.7 var(--sans);color:var(--muted);display:flex;flex-direction:column;gap:14px;">
+        <div><div style="font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Kind</div>CPU inference / KV memory</div>
+        <div><div style="font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Core</div>C++ block manager + Python server</div>
+        <div><div style="font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Default path</div>Lossless (RAW/ZLIB), exact restore</div>
+        <div><div style="font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Evidence</div>213 tests, soak 160/160 exact, C2 FAIL (honest)</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const bar = document.getElementById('progress');
+  const toc = [...document.querySelectorAll('#toc a')];
+  const sections = toc.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const onScroll = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    let current = sections[0];
+    for (const s of sections) { if (s.getBoundingClientRect().top <= 120) current = s; }
+    toc.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + (current && current.id)));
+  };
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>

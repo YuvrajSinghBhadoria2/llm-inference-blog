@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520">
+<defs>
+<marker id="arrHair" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#8A867E" stroke-width="1.8"/></marker>
+<marker id="arrClay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#C85A32" stroke-width="1.8"/></marker>
+<marker id="arrFaint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#6F6C64" stroke-width="1.8"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="520" fill="#FAF9F6"/>
+<rect x="28" y="28" width="944" height="464" fill="none" stroke="#E6E4DD" stroke-width="1.2"/>
+<text x="36" y="44" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#191918" text-anchor="start">KV block lifecycle</text>
+<text x="36" y="68" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">Sealed once · immutable thereafter</text>
+<line x1="36" y1="84" x2="964" y2="84" stroke="#D5D1C8" stroke-width="1.2"/>
+<text x="36" y="118" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11" font-weight="500" fill="#6F6C64" text-anchor="start" letter-spacing="2">PLACEMENT STATES</text>
+<rect x="36" y="140" width="180" height="58" rx="29.0" fill="#FFFFFF" stroke="#6F6C64" stroke-width="1.4"/>
+<text x="126.0" y="167.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="12.5" font-weight="600" fill="#191918" text-anchor="middle">Hot RAM</text>
+<text x="126.0" y="185.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#6F6C64" text-anchor="middle">put_block</text>
+<path d="M 216 169 L 282 169" fill="none" stroke="#C85A32" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrClay)"/>
+<text x="249" y="161" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11" font-weight="600" fill="#C85A32" text-anchor="middle">compress</text>
+<rect x="286" y="140" width="180" height="58" rx="29.0" fill="#FFFFFF" stroke="#C85A32" stroke-width="1.4"/>
+<text x="376.0" y="167.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="12.5" font-weight="600" fill="#191918" text-anchor="middle">Compressed RAM</text>
+<text x="376.0" y="185.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#6F6C64" text-anchor="middle">codec blob</text>
+<path d="M 466 169 L 532 169" fill="none" stroke="#C85A32" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrClay)"/>
+<text x="499" y="161" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11" font-weight="600" fill="#C85A32" text-anchor="middle">offload</text>
+<rect x="536" y="140" width="180" height="58" rx="29.0" fill="#FFFFFF" stroke="#191918" stroke-width="1.4"/>
+<text x="626.0" y="167.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="12.5" font-weight="600" fill="#191918" text-anchor="middle">NVMe SSD</text>
+<text x="626.0" y="185.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#6F6C64" text-anchor="middle">file + crc32</text>
+<path d="M 716 169 L 782 169" fill="none" stroke="#C85A32" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrClay)"/>
+<text x="749" y="161" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11" font-weight="600" fill="#C85A32" text-anchor="middle">drop</text>
+<rect x="786" y="140" width="180" height="58" rx="29.0" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="876.0" y="167.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="12.5" font-weight="600" fill="#191918" text-anchor="middle">Dropped</text>
+<text x="876.0" y="185.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#6F6C64" text-anchor="middle">tokens retained</text>
+<rect x="330" y="330" width="340" height="58" rx="29.0" fill="#FFFFFF" stroke="#191918" stroke-width="1.4"/>
+<text x="500.0" y="357.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="600" fill="#191918" text-anchor="middle">Materialize</text>
+<text x="500.0" y="375.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#6F6C64" text-anchor="middle">decompress · read · replay</text>
+<path d="M 126 198 L 126 300 L 330 359" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<text x="138" y="280" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11" font-weight="600" fill="#8A867E" text-anchor="start">copy</text>
+<path d="M 876 198 L 876 300 L 672 359" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<text x="864" y="280" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11" font-weight="600" fill="#8A867E" text-anchor="end">restore</text>
+</svg>
