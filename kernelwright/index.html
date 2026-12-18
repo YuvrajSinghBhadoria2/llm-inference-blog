@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<title>Kernelwright &mdash; evolutionary Triton kernel search gated by statistics</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141413'/%3E%3Cpath d='M9 16h14M16 9v14' stroke='%23B0532F' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23B0532F' stroke-width='1.6' opacity='.7'/%3E%3C/svg%3E">
+<meta name="description" content="Kernelwright is an evolutionary Triton kernel search loop where a candidate ships only when the lower bound of a bootstrap 95% CI clears the bar. Real T4 results, negative results, and a guard proven by a deliberately wrong kernel.">
+<style>
+:root{--paper:#FAF9F5;--ink:#141413;--ink-2:#3D3C38;--muted:#5E5D59;--faint:#726F68;--rule:#E8E5DC;--rule-2:#D8D4C9;--clay:#B0532F;--clay-soft:#F2E4DC;--panel:#FFFFFF;--code-bg:#1E1D1B;--code-bar:#181715;--code-ink:#EDEBE4;--code-dim:#9A968C;--serif:"Tiempos Text","Source Serif 4",Georgia,"Times New Roman",serif;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+*,*::before,*::after{box-sizing:border-box;} html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"kern" 1,"liga" 1;}
+::selection{background:var(--clay-soft);} a{color:inherit;text-decoration:none;overflow-wrap:anywhere;}
+a:focus-visible{outline:2px solid var(--clay);outline-offset:3px;}
+#progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:100;background:var(--clay);}
+.topbar{position:relative;z-index:50;padding:20px 0 8px;}
+.nav{max-width:1280px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;}
+.nav-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.nav-right{justify-content:flex-end;}
+.pill{display:inline-flex;align-items:center;gap:5px;font:500 12.5px/1 var(--sans);color:var(--ink);background:rgba(255,255,255,.45);border:1px solid var(--rule-2);border-radius:999px;padding:9px 15px;transition:background .15s,border-color .15s;}
+.pill:hover{background:#fff;border-color:var(--ink);}
+.wordmark{font:600 18px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);white-space:nowrap;}
+.shell{max-width:1280px;margin:0 auto;padding:22px 40px 0;display:grid;grid-template-columns:190px minmax(0,632px) 190px;gap:clamp(40px,5vw,80px);justify-content:center;align-items:start;}
+.main{min-width:0;max-width:632px;padding-bottom:0;}.rail-in{position:sticky;top:32px;}
+.hero{text-align:center;padding:40px 0 0;}.kicker{font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--clay);}
+h1{font:600 clamp(36px,4vw,48px)/1.07 var(--serif);letter-spacing:-.022em;margin:20px auto 18px;max-width:16em;color:var(--ink);text-wrap:balance;}
+.dek{font:400 19px/1.55 var(--serif);color:var(--muted);max-width:35em;margin:0 auto 22px;text-wrap:balance;}
+.byline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;font:400 12.5px/1.6 var(--sans);color:var(--muted);}
+.byline-author{color:var(--ink);font-weight:500;}.byline time{font:400 11.5px/1.6 var(--mono);letter-spacing:.02em;}
+.byline a:hover{color:var(--clay);} .byline .sep{width:3px;height:3px;border-radius:50%;background:var(--rule-2);}
+.hero-cta{margin:26px 0 0;}.btn{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--sans);color:var(--ink);background:#fff;border:1px solid var(--rule-2);border-radius:999px;padding:11px 20px;transition:border-color .15s,background .15s;}
+.btn:hover{border-color:var(--ink);} .rule{border:0;border-top:1px solid var(--rule);margin:34px 0 0;}
+.abstract{padding:28px 0 0;}.abstract .lbl{display:block;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--clay);margin-bottom:14px;}
+.abstract p{margin:0;font:400 17px/1.78 var(--serif);color:var(--ink-2);}
+.toc-mobile{display:none;margin-top:28px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;}
+.toc-mobile summary{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);cursor:pointer;list-style:none;}
+.toc-mobile ol{margin:14px 0 0;padding-left:20px;} .toc-mobile li{margin:8px 0;font:400 14px/1.5 var(--sans);color:var(--ink-2);}
+.rail-label{font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:16px;}
+.toc{list-style:none;margin:0;padding:0;} .toc li a{display:flex;gap:10px;padding:7px 0;font:400 12.5px/1.55 var(--sans);color:#6A6863;transition:color .15s;}
+.toc li a:hover,.toc li a.active{color:var(--ink);} .toc .n{font:500 10px/1.8 var(--mono);color:#A8A49C;min-width:18px;} .toc li a.active .n{color:var(--clay);}
+h2{font:600 30px/1.18 var(--serif);letter-spacing:-.015em;margin:48px 0 16px;color:var(--ink);scroll-margin-top:28px;}
+.sec-num{display:block;font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--clay);margin-bottom:10px;} .sec-title{display:block;}
+h3{font:600 20px/1.3 var(--serif);margin:30px 0 10px;color:var(--ink);} p{margin:0 0 18px;} p:last-child{margin-bottom:0;}
+.main ul,.main ol{margin:0 0 18px;padding-left:1.3em;} .main li{margin:8px 0;padding-left:4px;} .main li::marker{color:var(--clay);}
+strong{font-weight:600;} em{font-style:italic;} code{font:400 .88em/1 var(--mono);background:#EFEBE4;padding:2px 5px;border-radius:3px;color:var(--ink);word-break:break-word;}
+a.ext{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--rule-2);} a.ext:hover{color:var(--clay);text-decoration-color:var(--clay);}
+figure{margin:28px 0 8px;} .plate{background:#F6F3EE;border:1px solid #ECE8E0;padding:18px;} .plate img{display:block;width:100%;height:auto;}
+figcaption{margin-top:12px;font:400 13px/1.7 var(--sans);color:var(--muted);max-width:58em;} .fig-n{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--clay);margin-right:10px;}
+.tbl-wrap{margin:22px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;} table{width:100%;border-collapse:collapse;font:400 14px/1.55 var(--sans);min-width:420px;}
+thead th{font:500 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--ink);}
+tbody td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);vertical-align:top;} tbody tr:last-child td{border-bottom:1px solid var(--rule-2);}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
+.codepane{margin:22px 0;background:var(--code-bg);color:var(--code-ink);border-radius:6px;overflow:hidden;border:1px solid #2A2927;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;background:var(--code-bar);border-bottom:1px solid #33312D;font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:#A8A39A;}
+.codebar .lang{color:#D7D2C8;text-transform:uppercase;} .codebar .meta{color:#8C8880;}
+pre{margin:0;padding:18px 18px 20px;overflow-x:auto;-webkit-overflow-scrolling:touch;font:400 13px/1.72 var(--mono);color:#E6E2D9;} pre code{background:transparent;padding:0;color:inherit;font:inherit;}
+.callout{margin:24px 0;padding:18px 20px;background:#F6F3EE;border:1px solid #EAE6DD;border-left:3px solid var(--clay);} .callout p{font:400 15px/1.75 var(--sans);color:var(--ink-2);margin:0;}
+.refs{margin-top:10px;padding-left:1.4em;font:400 14px/1.75 var(--sans);color:var(--ink-2);} .refs li{margin:10px 0;padding-left:6px;} .refs a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--rule-2);}
+.footer{margin-top:56px;border-top:1px solid var(--rule-2);padding:24px 0 72px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font:400 11.5px/1.7 var(--mono);color:var(--muted);}
+.footer a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--rule-2);} .footer a:hover{color:var(--clay);text-decoration-color:var(--clay);} .footer-right{display:flex;gap:18px;flex-wrap:wrap;}
+@media (max-width:1180px){.shell{grid-template-columns:minmax(0,1fr);max-width:760px;}.rail-left,.rail-right{display:none;}.toc-mobile{display:block;}}
+@media (max-width:720px){.nav{padding:0 20px;gap:10px;grid-template-columns:auto 1fr auto;}.nav-group:first-child{display:none;}.nav-right{grid-column:3;justify-self:end;}.wordmark{font-size:16px;}.pill{padding:7px 12px;font-size:12px;}.shell{padding:16px 20px 0;}.hero{padding-top:24px;}h1{font-size:clamp(34px,9vw,44px);}.dek{font-size:17px;}h2{font-size:27px;margin-top:40px;}.plate{padding:10px;}.footer{padding-bottom:48px;}}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<header class="topbar">
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-group"><a class="pill" href="../">Overview</a></div>
+    <a class="wordmark" href="../" aria-label="LLM Inference Blog">LLM Inference</a>
+    <div class="nav-group nav-right">
+      <a class="pill" href="https://github.com/YuvrajSinghBhadoria2/kernelwright">GitHub <span aria-hidden="true">&#8599;</span></a>
+    </div>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="rail rail-left" aria-label="Contents">
+    <div class="rail-in">
+      <div class="rail-label">Contents</div>
+      <ol class="toc" id="toc">
+        <li><a href="#s1"><span class="n">01</span>The problem</a></li>
+        <li><a href="#s2"><span class="n">02</span>The loop</a></li>
+        <li><a href="#s3"><span class="n">03</span>The gate</a></li>
+        <li><a href="#s4"><span class="n">04</span>Correctness guards</a></li>
+        <li><a href="#s5"><span class="n">05</span>The proposer</a></li>
+        <li><a href="#s6"><span class="n">06</span>Results on a T4</a></li>
+        <li><a href="#s7"><span class="n">07</span>What the misses taught</a></li>
+        <li><a href="#s8"><span class="n">08</span>Scope and limits</a></li>
+        <li><a href="#s9"><span class="n">09</span>Reproducing it</a></li>
+        <li><a href="#refs"><span class="n">&sect;</span>References</a></li>
+      </ol>
+    </div>
+  </aside>
+  <main class="main" id="article">
+    <header class="hero">
+      <div class="kicker">Systems report</div>
+      <h1>Kernelwright: evolutionary Triton kernel search, gated by statistics</h1>
+      <p class="dek">An LLM rewrites Triton kernels from the inference stack. The loop keeps a candidate only when it is correct on every shape and its lower bootstrap 95% CI clears the speedup bar.</p>
+      <div class="byline">
+        <span class="byline-author">Yuvraj Singh Bhadoria</span>
+        <span class="sep" aria-hidden="true"></span>
+        <time datetime="2026-05">May 2026</time>
+        <span class="sep" aria-hidden="true"></span>
+        <a class="ext" href="https://github.com/YuvrajSinghBhadoria2/kernelwright">github.com/YuvrajSinghBhadoria2/kernelwright</a>
+      </div>
+      <div class="hero-cta"><a class="btn" href="https://github.com/YuvrajSinghBhadoria2/kernelwright">Read the code <span aria-hidden="true">&nearr;</span></a></div>
+    </header>
+    <hr class="rule">
+    <section class="abstract" aria-label="Abstract">
+      <span class="lbl">Abstract</span>
+      <p>Kernelwright is a small evolutionary loop for Triton kernels. A proposer (scripted, an OpenAI-compatible endpoint, or a local Transformers model) rewrites a baseline kernel; the executor compiles it, checks correctness against a torch reference on every declared shape (including odd ones), then times it in interleaved A/B rounds. The verdict is not the median speedup. A candidate ships only when the <em>lower</em> bound of a bootstrap 95% confidence interval over the pooled per-round speedups clears the minimum bar (default 1.05&times;). The loop never imports torch; it talks to an <code>Executor</code> protocol, so the full search runs on CPU with a fake executor and unchanged on a GPU with Triton. A real Kaggle T4 run (Qwen2.5-Coder-7B-Instruct, 4-bit, 72 candidates, 8 generations, 46 minutes, $0) accepted one <code>softmax_rows</code> kernel at 1.54&times; (CI 1.07&ndash;2.07), rejected a real 4.6% <code>silu_mul</code> win because its CI dipped to 1.026, and produced no correct <code>rmsnorm</code> candidate. The interesting part is the failures: wrong model explanations, a stale-allocation false pass, and a guard proven by a deliberately empty kernel.</p>
+    </section>
+    <details class="toc-mobile"><summary>Contents</summary>
+      <ol><li><a href="#s1">The problem</a></li><li><a href="#s2">The loop</a></li><li><a href="#s3">The gate</a></li><li><a href="#s4">Correctness guards</a></li><li><a href="#s5">The proposer</a></li><li><a href="#s6">Results on a T4</a></li><li><a href="#s7">What the misses taught</a></li><li><a href="#s8">Scope and limits</a></li><li><a href="#s9">Reproducing it</a></li><li><a href="#refs">References</a></li></ol>
+    </details>
+
+    <article>
+      <h2 id="s1"><span class="sec-num">01</span><span class="sec-title">The problem</span></h2>
+      <p>It is easy to make a GPU kernel look faster. Run it once, get a lucky clock, compare against a cold baseline, or benchmark the one shape where it happens to shine. On a shared GPU, thermal drift can manufacture a win. The harder problem is not generating a kernel candidate &mdash; an LLM can do that &mdash; it is deciding whether the candidate is actually correct and actually faster.</p>
+      <p>Kernelwright treats that decision as the product. The proposer is replaceable. The gate is not. A candidate is accepted only when two things are true: it matches the torch reference on <em>every</em> declared shape, and the lower bound of a bootstrap 95% confidence interval on its pooled interleaved speedup clears the minimum bar. A real 4.6% median win can still be rejected if its confidence interval dips below the bar. That is the point.</p>
+
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Task (real T4 run, r3)</th><th class="num">Best</th><th class="num">95% CI</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td><code>softmax_rows</code> (128&times;1024, 16&times;32768, 1024&times;127)</td><td class="num"><strong>1.54&times;</strong></td><td class="num">1.07&ndash;2.07</td><td>accepted</td></tr>
+          <tr><td><code>silu_mul</code> (1M, 11008, 14336)</td><td class="num">1.046&times;</td><td class="num">1.03&ndash;1.10</td><td>rejected: lower bound 1.03 &lt; 1.05</td></tr>
+          <tr><td><code>rmsnorm</code> (16&times;4096, 1&times;3072, 17&times;1000, 128&times;8192)</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td>no candidate correct on all shapes</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="s2"><span class="sec-num">02</span><span class="sec-title">The loop</span></h2>
+      <p>The loop is plain. Tasks are JSON definitions (id, entry point, baseline source, cases). For each generation the proposer emits candidate source files. Each candidate goes through the same gate. The result is appended to <code>trials.jsonl</code> and the source is saved to disk. A run can be resumed by replaying the log.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">text</span><span class="meta">the control flow</span></div>
+<pre><code>tasks/*.json ──&gt; proposer ──&gt; candidate source
+                    ^                │
+                    │                v
+                 feedback      compile ──&gt; correctness (torch ref, all shapes)
+                    ^                │
+                    │                v
+                 archive &lt;──── interleaved A/B timing ──&gt; bootstrap CI ──&gt; ship/reject</code></pre>
+      </div>
+
+      <p>The implementation is split by responsibility. <code>loop.py</code> owns durability and control flow. <code>verify.py</code> owns the gate. <code>stats.py</code> owns the decision math. <code>executor.py</code> owns torch/Triton interaction. <code>proposer.py</code> owns candidate generation. <code>archive.py</code> keeps a Pareto frontier of fast-but-partial candidates as parents without ever returning them as shipped results.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">Python</span><span class="meta">kernelwright/loop.py &mdash; one trial (shape)</span></div>
+<pre><code>trial = run_trial(executor, task, baseline, src, generation, index, budget)
+all_trials.append(trial)
+history.append(trial)
+archive.add(trial)
+
+with log_path.open("a") as fh:
+    fh.write(json.dumps(trial.to_dict()) + "\n")
+
+src_path = candidate_path(out_dir, task.id, generation, index)
+src_path.write_text(src)   # the code is kept, not just the verdict</code></pre>
+      </div>
+
+      <p>The loop also has a wall-clock box (<code>max_minutes</code>). A Kaggle session dies without warning; stopping before that and writing the report is better than losing the run.</p>
+
+      <h2 id="s3"><span class="sec-num">03</span><span class="sec-title">The gate</span></h2>
+      <p>The gate in <code>verify.py</code> is ordered: compile, correctness, then timing. A candidate that fails to compile or is wrong on any shape never gets benchmarked as a winner.</p>
+
+      <p>Correctness is checked per shape against a torch reference. Both outputs and reference are computed from the same input tensors. The trial records per-shape pass/fail, and a candidate is only eligible to ship when <code>passed == len(task.cases)</code>. Odd shapes matter: <code>1024&times;127</code> for softmax and <code>17&times;1000</code> for RMSNorm exist specifically to catch masking and width assumptions.</p>
+
+      <p>Timing is interleaved. For each round and each passing shape, the harness times candidate then baseline (<code>t_c</code>, <code>t_b</code>) and records <code>t_b / t_c</code>. The speedups are pooled over <em>all</em> shapes and rounds, so a win on one easy shape cannot carry a loss on another. Per-shape series are still stored in metadata so the report can show what carried the pooled number.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">Python</span><span class="meta">kernelwright/stats.py &mdash; the decision</span></div>
+<pre><code>def decide(speedups, min_speedup, require_ci=True, seed=0):
+    med = median(speedups)
+    lo, hi = bootstrap_ci(speedups, seed=seed)
+    if require_ci:
+        passes = lo &gt;= min_speedup          # lower bound, not median
+    else:
+        passes = med &gt;= min_speedup
+    return (passes, med, lo, hi)</code></pre>
+      </div>
+
+      <p>This is the rule that rejected <code>silu_mul</code>. Its median was 1.046&times; &mdash; a real speedup. But the bootstrap lower bound was 1.026, below the 1.05 bar. A threshold check on the median would have shipped it. The gate did not.</p>
+
+      <div class="callout">
+        <p><strong>The gate reads the lower confidence bound.</strong> That means the system is deliberately conservative: it prefers rejecting a shaky win over collecting a fake one. On a shared T4, that is the right bias.</p>
+      </div>
+
+      <figure>
+        <div class="plate"><img src="assets/01_task_verdicts.png" alt="Task verdicts: softmax accepted, silu_mul rejected by CI lower bound, rmsnorm no correct candidate"></div>
+        <figcaption><span class="fig-n">Fig 01</span><span>Three tasks, one gate. Softmax clears the bar; SiLU is faster at the median but its lower CI bound falls below 1.05&times;; RMSNorm never produced a candidate correct on all shapes.</span></figcaption>
+      </figure>
+
+      <h2 id="s4"><span class="sec-num">04</span><span class="sec-title">Correctness guards</span></h2>
+      <p>A fast wrong kernel is worse than a slow correct one. The obvious correctness check is &ldquo;compare output to reference.&rdquo; The less obvious failure mode is: the candidate never wrote its output at all, but the allocator handed it a buffer that still contained the right answer from a previous run.</p>
+      <p>This happened. In run r4, two candidates scored 3.06&times; on the 1M shape. They autotuned <code>BLOCK</code> but kept a fixed grid (<code>cdiv(n, 1024)</code>), so when the tuner picked 256 only a quarter of the tensor was written. <code>torch.empty_like</code> returned memory the baseline had just filled with correct values.</p>
+      <p>The first fix was wrong. Pre-filling free blocks with NaN and trusting the caching allocator to hand one to the candidate did not work: an audit on the T4 returned 3.01&times; again with a passing correctness check. The allocator did not cooperate.</p>
+      <p>The real fix poisons the allocation itself. <code>poisoned_allocation</code> in <code>executor.py</code> wraps <code>torch.empty</code> / <code>empty_like</code> / <code>empty_strided</code> so every floating-point buffer a candidate allocates starts as NaN for the duration of the call. A candidate that writes every compared element overwrites the NaN. A candidate that leaves a hole cannot be called correct.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">Python</span><span class="meta">kernelwright/executor.py &mdash; allocation poisoning (core idea)</span></div>
+<pre><code>def wrap(fn):
+    def inner(*args, **kwargs):
+        out = fn(*args, **kwargs)
+        if out.is_floating_point():
+            out.fill_(float("nan"))   # unwritten output stays NaN
+        return out
+    return inner
+
+for name in ("empty", "empty_like", "empty_strided"):
+    setattr(torch_mod, name, wrap(saved[name]))</code></pre>
+      </div>
+
+      <p>The guard is not proved by the artifact that happened to behave. It is proved by a deliberately empty kernel (<code>guard.py</code>): allocate the output, write nothing, run through the same trial code twice. Under poisoning, the empty kernel is rejected on every shape. In the unguarded control, the same empty kernel passed 1 of 3 <code>softmax_rows</code> shapes because one recycled block still held the baseline&rsquo;s answer. The false pass is a coin flip &mdash; which is exactly why it needs a guard.</p>
+
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Task</th><th class="num">Guarded (poisoned)</th><th class="num">Unguarded (control)</th></tr></thead>
+        <tbody>
+          <tr><td><code>rmsnorm</code></td><td class="num">0/4 shapes, non-finite</td><td class="num">0/4 shapes</td></tr>
+          <tr><td><code>silu_mul</code></td><td class="num">0/3 shapes, non-finite</td><td class="num">0/3 shapes</td></tr>
+          <tr><td><code>softmax_rows</code></td><td class="num">0/3 shapes, non-finite</td><td class="num"><strong>1/3 shapes passed</strong> (false pass)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="s5"><span class="sec-num">05</span><span class="sec-title">The proposer</span></h2>
+      <p>The proposer interface is small: <code>propose(task, history, k, budget) -&gt; list[str]</code>. Three backends exist: <code>ScriptedProposer</code> (deterministic, used by tests), <code>LLMProposer</code> (any OpenAI-compatible endpoint), and <code>TransformersProposer</code> (local model, no API key, for Kaggle).</p>
+      <p>The prompt is where the domain constraints live. It tells the model the target hardware (Tesla T4, sm_75, fp16 tensor cores only, no bf16/FP8/TMA/cp.async, 16&nbsp;GB VRAM), the exact shapes that must be correct, the baseline source, recent failures (verbatim first line of the error), and the rules. The rules are blunt: keep the entry-point signature, don&rsquo;t special-case a shape unless exact, emit one fenced Python block, and don&rsquo;t return the same kernel with renames.</p>
+      <p>It also includes a concrete autotune template because getting the Triton decorator/grid shape wrong is a common failure mode. The prompt even warns about the bug that later showed up in r4: if <code>BLOCK</code> is autotuned, the grid must read it from <code>meta</code>, otherwise a constant <code>cdiv(n, 1024)</code> can leave output unwritten.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">Python</span><span class="meta">kernelwright/proposer.py &mdash; prompt feedback (shape)</span></div>
+<pre><code>parts.append("Attempts so far (most recent last):")
+for t in list(history)[-MAX_FEEDBACK_TRIALS:]:
+    verdict = "ACCEPTED" if t.ok else t.error_kind.upper()
+    detail = t.error.strip().splitlines()[0][:300]
+    parts.append(f"  - ... {verdict} speedup={t.speedup:.3f} correct={t.shapes_passed}/{t.shapes_total} :: {detail}")
+    # wrong shapes are named explicitly so the next attempt can target them</code></pre>
+      </div>
+
+      <p>The local-model path is practical. <code>TransformersProposer</code> loads Qwen2.5-Coder-7B-Instruct in 4-bit NF4 when bitsandbytes is available, with fp16 compute dtype (T4 is sm_75). It pins to one card because a single 7B sequence gains nothing from two T4s.</p>
+
+      <h2 id="s6"><span class="sec-num">06</span><span class="sec-title">Results on a T4</span></h2>
+      <p>The committed checkpoint is from a Kaggle Tesla T4 (sm_75), proposer Qwen2.5-Coder-7B-Instruct 4-bit, 8 generations, 3 candidates per generation, 5 benchmark rounds, bar 1.05&times;. The run took 46.4 minutes and produced 72 trials.</p>
+
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Outcome</th><th class="num">Count</th></tr></thead>
+        <tbody>
+          <tr><td>Wrong on some shape (mismatch)</td><td class="num">50</td></tr>
+          <tr><td>Correct but not fast enough (slow)</td><td class="num">15</td></tr>
+          <tr><td>Did not compile</td><td class="num">3</td></tr>
+          <tr><td>Accepted</td><td class="num"><strong>4</strong> (all softmax_rows)</td></tr>
+        </tbody>
+      </table></div>
+
+      <figure>
+        <div class="plate"><img src="assets/03_candidate_funnel.png" alt="Candidate funnel showing most candidates wrong, some slow, few accepted"></div>
+        <figcaption><span class="fig-n">Fig 02</span><span>The funnel for the r3 run. Most candidates were wrong on at least one shape. Being &ldquo;a kernel that runs&rdquo; is not close to being a correct kernel.</span></figcaption>
+      </figure>
+
+      <h3>The accepted kernel: softmax_rows</h3>
+      <p>The baseline is a three-pass row softmax (max, sum, normalize) that walks rows in <code>BLOCK</code>-sized chunks because a 32768-wide fp32 row does not fit in registers. It is an honest baseline: the extra global reads are exactly what a better schedule can reduce.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">Python</span><span class="meta">tasks/kernels/softmax_rows.py &mdash; baseline</span></div>
+<pre><code>@triton.jit
+def _softmax_kernel(X, Y, stride, N, BLOCK: tl.constexpr):
+    row = tl.program_id(0)
+    x_row = X + row * stride; y_row = Y + row * stride
+    cols = tl.arange(0, BLOCK); n_blocks = tl.cdiv(N, BLOCK)
+
+    x = tl.load(x_row + cols, mask=cols &lt; N, other=float("-inf")).to(tl.float32)
+    m = tl.max(x, axis=0)
+    for b in range(1, n_blocks):                      # pass 1: max
+        offs = b * BLOCK + cols
+        x = tl.load(x_row + offs, mask=offs &lt; N, other=float("-inf")).to(tl.float32)
+        m = tl.maximum(m, tl.max(x, axis=0))
+
+    s = 0.0
+    for b in range(0, n_blocks):                      # pass 2: sum
+        offs = b * BLOCK + cols
+        x = tl.load(x_row + offs, mask=offs &lt; N, other=float("-inf")).to(tl.float32)
+        s += tl.sum(tl.exp(x - m), axis=0)
+
+    for b in range(0, n_blocks):                      # pass 3: normalize
+        offs = b * BLOCK + cols
+        x = tl.load(x_row + offs, mask=offs &lt; N, other=float("-inf")).to(tl.float32)
+        y = tl.exp(x - m) / s
+        tl.store(y_row + offs, y.to(Y.dtype.element_ty), mask=offs < N)</code></pre>
+      </div>
+
+      <p>The accepted candidates are all the same structural change: add <code>@triton.autotune</code> over <code>BLOCK</code> in {256,512,1024,2048} and <code>num_warps</code> in {4,8}, keyed by <code>N</code>, and let Triton pick the launch configuration. The model&rsquo;s <code># WHY:</code> comments often claim something else (&ldquo;1-D grid&rdquo;, &ldquo;vectorization&rdquo;, &ldquo;reduced memory traffic&rdquo;). The gate never reads the comment. It measured the kernel.</p>
+
+      <h3>The per-shape audit</h3>
+      <p>A pooled 1.54&times; is not &ldquo;1.54&times; everywhere.&rdquo; The audit command re-measures the committed source from disk (9 rounds) and reports the split. This is the right level of honesty:</p>
+
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Shape</th><th class="num">Baseline</th><th class="num">Speedup</th><th class="num">95% CI</th></tr></thead>
+        <tbody>
+          <tr><td>16 &times; 32768</td><td class="num">0.0512 ms</td><td class="num"><strong>2.08&times;</strong></td><td class="num">2.081&ndash;2.083</td></tr>
+          <tr><td>1024 &times; 127</td><td class="num">0.0153 ms</td><td class="num">1.50&times;</td><td class="num">1.481&ndash;1.506</td></tr>
+          <tr><td>128 &times; 1024</td><td class="num">0.0071 ms</td><td class="num">1.08&times;</td><td class="num">1.061&ndash;1.102</td></tr>
+        </tbody>
+      </table></div>
+
+      <p>The big win is the wide 16&times;32768 row, where a larger tuned block reduces chunk passes. The small 128&times;1024 case is a real 1.08&times; but would not clear the bar alone. The pooled number is honest only because the per-shape table sits next to it.</p>
+
+      <figure>
+        <div class="plate"><img src="assets/02_per_shape_audit.png" alt="Per-shape audit showing 2.08x on wide rows and 1.08x on small rows"></div>
+        <figcaption><span class="fig-n">Fig 03</span><span>Per-shape audit of the accepted softmax candidate. The pooled median is carried by the wide-row case; the small case is a modest but real win. The report shows both.</span></figcaption>
+      </figure>
+
+      <h2 id="s7"><span class="sec-num">07</span><span class="sec-title">What the misses taught</span></h2>
+      <p>The useful output of this run is not just the accepted kernel. The misses are more diagnostic.</p>
+      <ul>
+        <li><strong>The model&rsquo;s explanation was wrong; its diff was right.</strong> The accepted kernels add autotune. Their <code># WHY:</code> comments claim 1-D grids, vectorization, or reduced memory traffic. The code does not do those things. The gate never reads the comment; it measured 1.54&times; and kept the kernel.</li>
+        <li><strong>A real win was rejected.</strong> <code>silu_mul</code> reached 1.046&times; median but CI lower bound 1.026. A median threshold would have shipped it. The CI gate correctly treated it as unproven at the 1.05 bar.</li>
+        <li><strong>A 7B model is not a kernel author.</strong> 50/72 candidates were wrong on some shape, 15 correct-but-slow, 3 compile errors. Run r4 (24 more candidates targeting the never-won tasks) produced 0 accepted kernels. <code>rmsnorm</code> was wrong on every shape in all 24 attempts. <code>silu_mul</code> clustered near the memory-bandwidth roof (1.00&times; on 11008, 1.02&ndash;1.10&times; on 1M) &mdash; not a search problem.</li>
+        <li><strong>The harness can be fooled by the allocator.</strong> The stale-grid bug and the NaN-poisoning fix (Section 04) were found because a 3.06&times; &ldquo;win&rdquo; was too good to trust. The audit trail (<code>invalid.json</code>, guard reports) is the reason that bug became evidence instead of a silent false result.</li>
+        <li><strong>Reproducibility has its own bugs.</strong> The r4 quarter-coverage kernel could be ~2.9&times; on one shape when autotune picked a covering block, or write a quarter of the tensor when it picked a smaller one. Same source, different autotune outcome. The gate cannot fix that; it can only expose that the pooled result fails the bar.</li>
+      </ul>
+
+      <div class="callout">
+        <p><strong>The negative results are part of the result.</strong> Run r4 was kept with 0 accepted kernels. A system that only reports the wins is easy to make look good.</p>
+      </div>
+
+      <h2 id="s8"><span class="sec-num">08</span><span class="sec-title">Scope and limits</span></h2>
+      <ul>
+        <li><strong>One GPU, small task set.</strong> The committed real run is on one Kaggle Tesla T4 (sm_75), three kernels. This is a proof of the loop and gate, not a claim of universal kernel generation.</li>
+        <li><strong>The model is weak at kernel authoring.</strong> A 7B coder model mostly produced wrong or non-winning candidates. The loop&rsquo;s value is that it can survive bad proposals without shipping them.</li>
+        <li><strong>Speedup is shape-dependent.</strong> The accepted softmax win is dominated by the 16&times;32768 case. The per-shape table is required reading.</li>
+        <li><strong>Autotune can introduce reproducibility risk.</strong> A kernel whose correctness depends on which autotune config wins is a bug. The gate catches pooled regressions, not all launch-configuration races.</li>
+        <li><strong>No claim of &ldquo;AI designs kernels.&rdquo;</strong> In this run, the effective change was autotuning configuration. The system measured it honestly; it did not invent a new algorithm.</li>
+      </ul>
+
+      <h2 id="s9"><span class="sec-num">09</span><span class="sec-title">Reproducing it</span></h2>
+      <p>The CPU path exercises the whole loop with no torch/GPU. The GPU path uses the same code with <code>TritonExecutor</code>.</p>
+
+      <div class="codepane">
+        <div class="codebar"><span class="lang">bash</span><span class="meta">run / audit / test</span></div>
+<pre><code># CPU end-to-end (no GPU): exercises compile/mismatch/slow/accept gates
+python -m kernelwright.cli run --tasks tasks --out runs/dev --dry-run
+
+# are baselines worth optimizing? (30s, GPU)
+python -m kernelwright.cli smoke --tasks tasks
+
+# real GPU run (T4 example)
+python -m kernelwright.cli run --tasks tasks --out checkpoints/kaggle-t4/r4 \
+  --proposer transformers --model Qwen/Qwen2.5-Coder-7B-Instruct \
+  --device cuda:0 --generations 8 --candidates 3 --max-minutes 300 --resume
+
+# re-measure an accepted candidate from its committed source
+python -m kernelwright.cli audit --tasks tasks --task softmax_rows \
+  --src checkpoints/kaggle-t4/r3/candidates/softmax_rows/g007c000.py --rounds 9 --save
+
+# tests (56, pure Python, no torch/GPU)
+python -m unittest discover -s tests -t .</code></pre>
+      </div>
+
+      <p>The Kaggle notebook/runbook lives in <code>kaggle/</code>. Committed run artifacts are under <code>checkpoints/kaggle-t4/</code> (r1&ndash;r4, guard reports, figures).</p>
+
+      <h2 id="refs"><span class="sec-num">&sect;</span><span class="sec-title">References</span></h2>
+      <ol class="refs">
+        <li>Kernelwright code and run artifacts. <a href="https://github.com/YuvrajSinghBhadoria2/kernelwright">github.com/YuvrajSinghBhadoria2/kernelwright</a>.</li>
+        <li>r3 report (accepted softmax, real T4). <a href="https://github.com/YuvrajSinghBhadoria2/kernelwright/blob/main/checkpoints/kaggle-t4/r3/REPORT.md">checkpoints/kaggle-t4/r3/REPORT.md</a>.</li>
+        <li>r3 audit (per-shape re-measurement). <a href="https://github.com/YuvrajSinghBhadoria2/kernelwright/blob/main/checkpoints/kaggle-t4/r3/AUDIT.md">checkpoints/kaggle-t4/r3/AUDIT.md</a>.</li>
+        <li>Guard proof (empty kernel). <a href="https://github.com/YuvrajSinghBhadoria2/kernelwright/blob/main/checkpoints/kaggle-t4/GUARD.md">checkpoints/kaggle-t4/GUARD.md</a>.</li>
+        <li>Triton language/compiler. <a href="https://github.com/triton-lang/triton">github.com/triton-lang/triton</a>.</li>
+        <li>FlashAttention / Triton attention kernels (task context). <a href="https://arxiv.org/abs/2205.14135">arXiv:2205.14135</a>.</li>
+      </ol>
+    </article>
+
+    <footer class="footer">
+      <div>&copy; 2026 Yuvraj Singh Bhadoria &middot; <a href="https://github.com/YuvrajSinghBhadoria2/kernelwright">Code</a></div>
+      <div class="footer-right"><a href="../">All posts</a><a href="https://github.com/YuvrajSinghBhadoria2">GitHub</a></div>
+    </footer>
+  </main>
+
+  <aside class="rail rail-right" aria-label="Meta">
+    <div class="rail-in">
+      <div class="rail-label">At a glance</div>
+      <div style="font:400 12.5px/1.7 var(--sans);color:var(--muted);display:flex;flex-direction:column;gap:14px;">
+        <div><div style="font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Kind</div>GPU kernels / eval harness</div>
+        <div><div style="font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Core</div>Python loop + Triton executor</div>
+        <div><div style="font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Gate</div>Lower 95% CI &gt; speedup bar</div>
+        <div><div style="font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;">Evidence</div>Real T4 run, 56 tests, guard proof</div>
+      </div>
+    </div>
+  </aside>
+</div>
+<script>
+(() => {
+  const bar = document.getElementById('progress');
+  const toc = [...document.querySelectorAll('#toc a')];
+  const sections = toc.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const onScroll = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    let current = sections[0];
+    for (const s of sections) { if (s.getBoundingClientRect().top <= 120) current = s; }
+    toc.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + (current && current.id)));
+  };
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>

@@ -145,7 +145,7 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
 
   <div class="section-head" id="posts">
     <h2>All posts</h2>
-    <span class="count">8 posts</span>
+    <span class="count">9 posts</span>
   </div>
 
   <a class="featured" href="torchless/">
@@ -168,6 +168,16 @@ h1{font:600 clamp(40px,5vw,64px)/1.06 var(--serif);letter-spacing:-.025em;margin
       <div class="card-label">CPU inference <span class="dot"></span> <span class="muted">Systems report</span></div>
       <h3>MOSAIC: lossless KV memory tiers for CPU LLM inference</h3>
       <p>A patched-llama.cpp KV block manager that moves cold blocks across RAM, zlib, SSD, and recompute by measured restore cost &mdash; with token-exact checks and negative results kept.</p>
+      <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
+    </a>
+
+    <a class="post-card" href="kernelwright/">
+      <div class="post-media">
+        <img src="assets/thumbs/kernelwright.svg?v=1" alt="Kernelwright gate chart showing bootstrap confidence interval accepting or rejecting kernel candidates" loading="lazy" decoding="async">
+      </div>
+      <div class="card-label">GPU kernels <span class="dot"></span> <span class="muted">Systems report</span></div>
+      <h3>Kernelwright: evolutionary Triton kernel search, gated by statistics</h3>
+      <p>An LLM rewrites Triton kernels, but a candidate ships only when the lower bootstrap 95% CI clears the bar. Real T4 wins, rejected near-misses, and a guard proven by a deliberately wrong kernel.</p>
       <div class="read-more">Read the note <span aria-hidden="true">&rarr;</span></div>
     </a>
 
